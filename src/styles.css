@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+:root{font-family:'DM Sans',Arial,sans-serif;color:#111;background:#ae1919;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-weight:400}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible{outline:3px solid #704e09;outline-offset:4px}
+.page{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 28px;position:relative}
+.login-card{display:grid;grid-template-columns:1.052fr 1fr;width:min(970px,100%);min-height:498px;background:#fff}
+.photo-panel{background:#613222 center center/cover no-repeat;min-height:498px}
+.login-panel{padding:37px 60px 38px}
+.brand{text-align:center}
+.brand p,.eyebrow{font-size:9px;letter-spacing:2px;font-weight:700;margin:0 0 12px}
+.brand h1{font-family:'Playfair Display',Georgia,serif;font-size:27px;letter-spacing:-.8px;line-height:1.3;margin:0;white-space:nowrap;font-weight:700}
+form{margin-top:43px}
+.field{margin-bottom:17px}
+.field label{display:block;text-transform:uppercase;font-size:9px;font-weight:700;letter-spacing:1.8px;margin-bottom:9px}
+.input-wrap{position:relative}
+.field input{width:100%;height:36px;border:1px solid #b3b3b3;border-radius:0;background:white;padding:7px 10px;font-size:14px;transition:border-color .15s,box-shadow .15s}
+.field input:focus{outline:none;border-color:#ad7c20;box-shadow:0 0 0 2px #cc9e3b35}
+.field input[aria-invalid=true]{border-color:#b01a1a}
+.field .password-input{padding-right:42px}
+.password-toggle{position:absolute;right:0;top:0;width:38px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#6c6c6c}
+.form-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px}
+.button{min-height:44px;padding:0 27px;background:#cb9b35;color:#090909;border:0;border-radius:13px;font-size:9px;font-weight:700;letter-spacing:1.6px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.button:hover{background:#b98a28}
+.button:disabled{opacity:.65;cursor:wait}
+.form-actions .button{min-width:116px}
+.text-button{background:none;border:0;padding:8px 4px;color:#161616;font-size:9px;letter-spacing:1.6px;font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.divider{height:1px;background:#969696;margin:38px 21px 32px}
+.create-button{display:flex;width:255px;max-width:100%;margin:0 auto}
+.field-error,.form-error,.notice{font-size:12px;line-height:1.5;margin:7px 0 0;color:#ac1717;letter-spacing:0}
+.notice{color:#665023;margin-top:17px;text-align:center}
+.demo-hint{position:absolute;top:calc(50% + 269px);font-size:11px;color:#ffe1ce;text-align:center;margin:0;line-height:1.7;padding:0 20px}
+.demo-hint span{white-space:nowrap}
+.spinner{width:12px;height:12px;border:2px solid #0003;border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dashboard{width:min(620px,100%);padding:50px;background:#fff;text-align:center}
+.dashboard-rule{height:1px;background:#ddd;margin:32px 0}
+.dashboard h2{font-family:Georgia,serif;font-size:30px;font-weight:400}
+.dashboard>p:not(.eyebrow){font-size:14px;color:#666;line-height:1.7;overflow-wrap:anywhere}
+.dashboard .button{margin-top:24px}
+@media(min-width:761px) and (max-width:1050px){.login-panel{padding-left:32px;padding-right:32px}.brand h1{font-size:24px}}
+@media(max-width:760px){.page{padding:32px 20px}.login-card{max-width:470px;grid-template-columns:1fr}.photo-panel{min-height:220px;background-position:center 52%}.login-panel{padding:32px 38px 36px}.brand h1{font-size:26px}form{margin-top:32px}.demo-hint{position:static;margin-top:18px}.dashboard{padding:36px 24px}}
+@media(max-width:380px){.page{padding:20px 14px}.login-panel{padding:28px 24px}.brand h1{font-size:23px}.photo-panel{min-height:180px}.text-button{font-size:8px;letter-spacing:1px}.form-actions{gap:8px}.dashboard .brand h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.login-panel{min-width:0}
+@media(max-width:380px){.brand h1{font-size:20px;letter-spacing:-.8px}}
+
+.register-card{display:grid;grid-template-columns:392fr 419fr;width:min(812px,100%);background:#fff}
+.register-panel{padding:25px 54px 25px;min-width:0}
+.register-header{position:relative;display:flex;align-items:center;gap:24px;min-height:55px;margin-left:-21px;margin-bottom:21px}
+.station-logo{width:55px;height:55px;object-fit:contain;flex-shrink:0;border-radius:50%;background:#080808}
+.logo-placeholder{background:#080808;color:#e6bd62;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #080808;outline:1px solid #c99b35;outline-offset:-6px;font-family:Georgia,serif;font-size:7px;font-weight:700;line-height:1.6;text-align:center}
+.logo-placeholder span:last-child{font-size:6px;letter-spacing:1px}
+.register-header h1{font-size:8px;font-weight:700;letter-spacing:1.6px;text-align:center;flex:1;margin:0;line-height:1.6}
+.register-panel form{margin-top:0}
+.register-panel .field{margin-bottom:12px}
+.register-panel .field label{font-size:8px;letter-spacing:1.5px;color:#555;margin-bottom:7px}
+.register-panel .field input{height:30px;font-size:13px}
+.register-panel .password-toggle{height:30px}
+.register-panel .divider{margin:17px 11px 18px}
+.register-panel .create-button{width:184px;min-height:32px;font-size:7px;letter-spacing:1.3px;border-radius:11px;text-decoration:none}
+.register-photo{min-height:420px}
+.login-return{font-size:11px;text-align:center;color:#555;margin:18px 0 0;line-height:1.6}
+.login-return a{color:#161616;text-underline-offset:3px;font-weight:600}
+a:focus-visible{outline:3px solid #704e09;outline-offset:4px}
+.register-success{padding:28px 0;text-align:center}
+.register-success h2{font-family:Georgia,serif;font-size:25px;font-weight:400}
+.register-success p{font-size:13px;line-height:1.7;color:#555;margin-bottom:26px}
+.forgot-page{padding:40px 20px}
+.forgot-card{width:min(393px,100%);min-height:419px;background:#fff;padding:23px 53px 20px}
+.forgot-header{text-align:center;margin-bottom:28px}
+.forgot-header .station-logo{width:60px;height:60px;margin:0 auto 17px}
+.forgot-header h1{font-size:8px;letter-spacing:1.6px;line-height:1.5;margin:0;font-weight:700}
+.forgot-card form{margin-top:0}
+.forgot-card .field{margin-bottom:12px}
+.forgot-card .field label{font-size:8px;letter-spacing:1.5px;color:#555;margin-bottom:7px}
+.forgot-card .field input{height:30px;font-size:14px}
+.forgot-card .password-toggle{height:30px}
+.forgot-card .divider{margin:28px 11px 29px}
+.forgot-card .create-button{width:184px;min-height:32px;font-size:8px;letter-spacing:1.5px;border-radius:11px;padding:0 12px}
+.forgot-card .login-return{margin-top:14px;font-size:10px}
+.forgot-success{text-align:center;font-size:13px;color:#555;line-height:1.7;padding:10px 0 25px}
+.forgot-success h2{font-family:Georgia,serif;color:#111;font-size:25px;font-weight:400}
+@media(max-width:600px){.forgot-page{padding:28px 12px}.forgot-card{padding:24px;min-height:419px}.forgot-card .field input,.forgot-card .password-toggle{height:40px}.forgot-card .create-button{min-height:42px}.forgot-card .field input{font-size:16px}}
+@media(max-width:760px){.register-card{max-width:470px;grid-template-columns:minmax(0,1fr)}.register-panel{padding:28px 38px}.register-header{margin-left:0}.register-photo{min-height:220px}.register-panel .field input{height:40px}.register-panel .password-toggle{height:40px}.register-panel .create-button{min-height:42px;font-size:9px}.register-panel .field label{font-size:9px}}
+@media(max-width:380px){.register-panel{padding:25px 24px}.register-header{gap:16px}.register-photo{min-height:180px}}
+

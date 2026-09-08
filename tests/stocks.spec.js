@@ -1,0 +1,52 @@
+import { test, expect } from '@playwright/test';
+
+test('stocks filters, date ranges, refresh and logout', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 1023, height: 579 });
+  await page.goto('/login');
+  await page.getByLabel('Email', { exact: true }).fill('demo@southsteak.com');
+  await page.getByLabel('Password', { exact: true }).fill('Steak123!');
+  await page.getByRole('button', { name: 'LOGIN', exact: true }).click();
+  await page.getByRole('link', { name: 'Stocks', exact: true }).click();
+  await expect(page).toHaveURL(/\/stocks$/);
+  await expect(page.getByRole('link', { name: 'Stocks', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.stock-value')).toHaveText(['760 kg', '850 kg']);
+  await expect(page.locator('.stock-comparison')).toHaveText(['3.7% vs last 7 days', '8.7% vs last 7 days']);
+  await expect(page.locator('.doughnut-center strong')).toHaveText('1,610Kg');
+  await expect(page.locator('tbody tr')).toHaveCount(6);
+  await expect(page.locator('canvas')).toHaveCount(2);
+  await page.screenshot({ path: 'test-results/stocks-desktop.png' });
+  await page.getByLabel('Product', { exact: true }).selectOption('wagyu');
+  await expect(page.locator('.stock-value')).toHaveText(['850 kg']);
+  await expect(page.locator('.doughnut-center strong')).toHaveText('850Kg');
+  await expect(page.locator('tbody tr')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Choose date range' }).click();
+  await page.getByLabel('Start date').fill('2026-07-01');
+  await page.getByLabel('End date').fill('2026-06-01');
+  await page.getByRole('button', { name: 'Apply range' }).click();
+  await expect(page.getByRole('alert')).toContainText('End date must be');
+  await page.getByLabel('End date').fill('2026-07-31');
+  await page.getByRole('button', { name: 'Apply range' }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('tbody')).toContainText('Jul 15, 2026');
+  await page.getByRole('button', { name: 'Choose date range' }).click();
+  await page.getByLabel('Start date').fill('2027-01-01');
+  await page.getByLabel('End date').fill('2027-01-31');
+  await page.getByRole('button', { name: 'Apply range' }).click();
+  await expect(page.locator('.stock-value')).toHaveText(['—']);
+  await expect(page.getByText('No restocks in this date range.')).toBeVisible();
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Refresh stocks' }).click();
+  await expect(page.getByRole('button', { name: 'Refresh stocks' })).toBeDisabled();
+  await expect(page.locator('.stock-value')).toHaveText(['760 kg', '850 kg']);
+  await expect(page.getByLabel('Product', { exact: true })).toHaveValue('all');
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.getByRole('heading', { name: 'Stocks', exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Logout', exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  expect(errors).toEqual([]);
+});

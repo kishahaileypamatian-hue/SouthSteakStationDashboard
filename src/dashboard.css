@@ -1,0 +1,37 @@
+.dashboard-shell{min-height:100svh;background:#fffae8}
+.dashboard-frame{display:grid;grid-template-columns:57px minmax(0,1fr);min-height:100svh;background:#fffae8}
+.app-sidebar{background:#050403;color:#fff;display:grid;grid-template-rows:1fr auto 1fr;min-height:100%;position:relative}
+.app-sidebar nav{grid-row:2;display:flex;flex-direction:column;gap:5px}
+.sidebar-link{height:51px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;text-decoration:none;border-left:2px solid transparent;border-right:2px solid transparent}
+.sidebar-link svg{width:25px;height:25px}
+.sidebar-link span{text-transform:uppercase;font-size:5.5px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.sidebar-link .long-label{font-size:3.6px;letter-spacing:.1px}
+.sidebar-link:hover{background:#24211a}
+.sidebar-link.is-active{border-left-color:#cb9b35;background:#252015;color:#f4d38c}
+.sidebar-link:focus-visible,.sidebar-signout:focus-visible{outline:2px solid #cb9b35;outline-offset:-2px}
+.sidebar-logo{grid-row:3;align-self:end;justify-self:center;padding-bottom:12px}
+.sidebar-logo .station-logo{width:40px;height:40px;font-size:5px}
+.sidebar-logo .logo-placeholder span:last-child{font-size:4px}
+.sidebar-signout{position:absolute;top:14px;left:0;width:100%;min-height:32px;color:#c7c4bd;background:none;border:0;font-size:5.5px;letter-spacing:.5px;padding:4px}
+.sidebar-signout:hover{color:#f4d38c}
+.dashboard-content{min-width:0;background:#fffae8}
+.dashboard-placeholder{padding:36px}
+.dashboard-placeholder h1{font-family:'Playfair Display',Georgia,serif;font-size:26px;margin:0 0 12px}
+.dashboard-placeholder p{font-size:14px;color:#686050;margin:0}
+.mobile-navigation{display:none}
+@media(max-width:600px){
+  .dashboard-shell{padding:0}
+  .dashboard-frame{display:flex;flex-direction:column;min-height:100svh}
+  .mobile-navigation{display:flex;background:#050403;min-height:52px;align-items:center;padding:4px 12px}
+  .mobile-navigation button{display:flex;align-items:center;gap:10px;min-height:44px;background:none;border:0;color:#fff;font-size:13px;padding:0 8px}
+  .mobile-navigation button span{font-size:24px;width:24px}
+  .app-sidebar{display:none;min-height:0}
+  .app-sidebar.is-open{display:flex;flex-direction:column;padding:8px 16px 16px;gap:12px}
+  .app-sidebar nav{order:0;gap:4px}
+  .sidebar-link{height:48px;flex-direction:row;justify-content:flex-start;gap:16px;padding:0 14px}
+  .sidebar-link span,.sidebar-link .long-label{font-size:11px;letter-spacing:1px}
+  .sidebar-signout{position:static;order:1;width:auto;align-self:flex-start;min-height:44px;font-size:10px;padding:8px 16px}
+  .sidebar-logo{order:2;align-self:flex-start;padding:0 14px}
+  .dashboard-content{flex:1}
+  .dashboard-placeholder{padding:28px 24px}
+}
