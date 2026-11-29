@@ -35,6 +35,7 @@ export default function RegisterPage() {
       if (!values[field.name].trim()) nextErrors[field.name] = field.name === 'confirmPassword' ? 'Please confirm your password.' : `Please enter your ${field.label.toLowerCase()}.`;
     }
     if (values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) nextErrors.email = 'Please enter a valid email address.';
+    if (values.password && (new TextEncoder().encode(values.password).length < 8 || new TextEncoder().encode(values.password).length > 72)) nextErrors.password = 'Use a password between 8 and 72 bytes.';
     if (values.confirmPassword.trim() && values.password !== values.confirmPassword) nextErrors.confirmPassword = 'Passwords do not match.';
     setErrors(nextErrors);
     setError('');
@@ -61,7 +62,7 @@ export default function RegisterPage() {
           <StationLogo/>
           <h1 id="register-title">ACCOUNT CREATION</h1>
         </header>
-        {success ? <div className="register-success" role="status"><h2>Account created!</h2><p>Your mock account is ready. Log in with your new email and password.</p><Link className="button create-button" to="/login">LOG IN</Link></div> : <form onSubmit={submit} noValidate aria-label="Create account">
+        {success ? <div className="register-success" role="status"><h2>Account created!</h2><p>Your registration is saved. The owner must activate your account before you can log in.</p><Link className="button create-button" to="/login">LOG IN</Link></div> : <form onSubmit={submit} noValidate aria-label="Create account">
           {fields.map(field => <FormField key={field.name} {...field} value={values[field.name]} onChange={change} error={errors[field.name]} disabled={loading}/>)}
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="divider"/>

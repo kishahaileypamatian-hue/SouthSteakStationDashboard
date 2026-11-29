@@ -1,0 +1,12 @@
+Method references consulted for chronological evaluation and seasonal benchmarks:
+
+scikit-learn: Lagged features for time series forecasting
+https://scikit-learn.org/stable/auto_examples/applications/plot_time_series_lagged_features.html
+
+scikit-learn: TimeSeriesSplit
+https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html
+
+Forecasting: Principles and Practice, third edition
+https://otexts.com/fpp3/
+
+The application implements its own PHP numerical routines and does not use scikit-learn at runtime.

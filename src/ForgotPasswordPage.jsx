@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button, FormField, StationLogo } from './components';
 import { changePassword } from './mockAuth';
 
-export default function ForgotPasswordPage() {
-  const [values, setValues] = useState({ email: '', newPassword: '', confirmPassword: '' });
+export default function ForgotPasswordPage({ onPasswordReset = () => {} }) {
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get('token') || '';
+  const [values, setValues] = useState({ email: searchParams.get('email') || '', newPassword: '', confirmPassword: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -24,6 +26,7 @@ export default function ForgotPasswordPage() {
     if (!values.email.trim()) nextErrors.email = 'Please enter your email address.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) nextErrors.email = 'Please enter a valid email address.';
     if (!values.newPassword.trim()) nextErrors.newPassword = 'Please enter your new password.';
+    if (values.newPassword && (new TextEncoder().encode(values.newPassword).length < 8 || new TextEncoder().encode(values.newPassword).length > 72)) nextErrors.newPassword = 'Use a password between 8 and 72 bytes.';
     if (!values.confirmPassword.trim()) nextErrors.confirmPassword = 'Please re-enter your new password.';
     else if (values.newPassword !== values.confirmPassword) nextErrors.confirmPassword = 'Passwords do not match.';
     setErrors(nextErrors);
@@ -34,7 +37,9 @@ export default function ForgotPasswordPage() {
     }
     setLoading(true);
     try {
-      await changePassword(values.email, values.newPassword);
+      await changePassword(values.email, values.newPassword, token, values.confirmPassword);
+      window.history.replaceState(null, '', window.location.pathname);
+      onPasswordReset();
       setSuccess(true);
       setValues({ email: '', newPassword: '', confirmPassword: '' });
     } catch (failure) {
@@ -46,8 +51,8 @@ export default function ForgotPasswordPage() {
 
   return <main className="page forgot-page">
     <section className="forgot-card" aria-labelledby="forgot-title">
-      <header className="forgot-header"><StationLogo/><h1 id="forgot-title">FORGOT PASSWORD</h1></header>
-      {success ? <div className="forgot-success" role="status"><h2>Password changed!</h2><p>Your mock password has been updated. You can now log in with your new password.</p><p>No email was sent. This change lasts until the page is refreshed.</p></div> : <form onSubmit={submit} noValidate aria-label="Change password">
+      <meta name="referrer" content="no-referrer"/><header className="forgot-header"><StationLogo/><h1 id="forgot-title">FORGOT PASSWORD</h1></header>
+      {success ? <div className="forgot-success" role="status"><h2>Password changed!</h2><p>Your password has been updated. You can now log in with your new password.</p></div> : !token ? <div className="forgot-success" role="status"><h2>Request a reset link</h2><p>Contact the restaurant owner to verify your account and obtain a password reset link.</p><p>Email delivery is not configured yet.</p></div> : <form onSubmit={submit} noValidate aria-label="Change password">
         <FormField label="Email" name="email" value={values.email} onChange={change} error={errors.email} autoComplete="username" disabled={loading}/>
         <FormField label="New Password" name="newPassword" password value={values.newPassword} onChange={change} error={errors.newPassword} autoComplete="new-password" disabled={loading}/>
         <FormField label="Re-enter New Password" name="confirmPassword" password value={values.confirmPassword} onChange={change} error={errors.confirmPassword} autoComplete="new-password" disabled={loading}/>

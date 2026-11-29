@@ -1,42 +1,251 @@
-import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
 import ReportToolbar from './ReportToolbar';
-import { RECOMMENDATION_PRODUCTS, RECOMMENDATION_RANGE, loadRecommendationData, selectRecommendations } from './data/recommendationData';
+import { loadRecommendationData, forecastRange, forecastDemand, replenishmentReadiness, calculateReplenishment } from './data/recommendationData';
 import './report.css';
 import './recommendation.css';
 
-function ProductSymbol({ label, tone = 'red' }) {
-  return <div className="recommendation-product"><div className={`steak-symbol ${tone}`}><svg viewBox="0 0 64 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 23c1-9 12-6 20-11 10-6 20-9 27 0 8 10 8 18-4 23-15 7-35 6-42-2-3-3-3-7-1-10Z"/><path d="M6 23c8 12 33 12 48 1M9 22l13 10m-5-15 17 15m-5-21 17 17m-5-21 12 13M6 28c10 11 35 12 50-1"/></svg></div><strong>{label}</strong></div>;
+const kg = value => Number(value).toLocaleString(undefined, { maximumFractionDigits: 3 });
+
+const modelLabel = model => ({
+  seasonal_naive_7: 'Weekly Seasonal Naive',
+  linear_regression: 'Ridge-Regularized Linear Regression',
+  recent_mean: 'Recent Mean',
+  annual_scaled: 'Trend-Adjusted Annual Seasonal',
+  croston: 'Croston',
+  sba: 'Syntetos-Boylan Approximation (SBA)',
+  tsb: 'Teunter-Syntetos-Babai (TSB)',
+  holt_winters_7: 'Weekly Holt-Winters',
+  holt_winters_365: 'Annual Holt-Winters'
+}[model] ?? model ?? 'Unknown Model');
+
+function PlanningForm({ run, stock, asOf, today }) {
+  const [coverageDays, setCoverageDays] = useState('7');
+  const [safetyKg, setSafetyKg] = useState('0');
+
+  const reason =
+  run && today && run.forecastEnd <= today
+    ? 'The saved forecast has expired. Import recent sales and generate a new forecast for current planning.'
+    : replenishmentReadiness(run, stock, asOf);
+
+  if (reason) {
+    return <p className="recommendation-callout">{reason}</p>;
+  }
+
+  const inputs = {
+    leadDays: '0',
+    reviewDays: coverageDays,
+    safetyKg: safetyKg,
+    minimumKg: '0',
+    incrementKg: '1',
+    incomingKg: '0',
+    reservedKg: '0',
+    capacityKg: '',
+  };
+
+  const result = calculateReplenishment(
+    run,
+    stock,
+    asOf,
+    inputs
+  );
+
+  return (
+    <div className="planning-form">
+      <p>
+        Suggested replenishment is automatically calculated
+        using available stock and forecasted demand.
+      </p>
+
+      <div className="planning-fields">
+        <label>
+          Replenishment coverage
+          <select
+            value={coverageDays}
+            onChange={event =>
+              setCoverageDays(event.target.value)
+            }
+          >
+            <option value="7">Next 7 days</option>
+            <option value="14">Next 14 days</option>
+            <option value="28">Next 28 days</option>
+          </select>
+        </label>
+      </div>
+
+      {result.ready ? (
+        <div
+            className={`planning-result ${
+              result.orderKg > 0
+                ? 'needs-restock'
+                : 'has-sufficient-stock'
+            }`}
+            role="status"
+          >
+          <span
+            className={`restock-status ${
+              result.orderKg > 0
+                ? 'restock-needed'
+                : 'stock-sufficient'
+            }`}
+          >
+            {result.orderKg > 0
+              ? 'Restock needed'
+              : 'Sufficient stock'}
+          </span>
+
+          <strong>
+            {kg(result.orderKg)} kg suggested restock
+          </strong>
+
+          <p>
+            Coverage: {result.coverageStart} –{' '}
+            {result.coverageEnd} ({result.days} days)
+          </p>
+
+          <dl>
+            <div>
+              <dt>Expected demand</dt>
+              <dd>{kg(result.demandKg)} kg</dd>
+            </div>
+
+            <div>
+              <dt>Available stock</dt>
+              <dd>{kg(stock.kg)} kg</dd>
+            </div>
+
+            <div>
+              <dt>Safety stock</dt>
+              <dd>{kg(safetyKg)} kg</dd>
+            </div>
+
+            <div>
+              <dt>Target stock</dt>
+              <dd>{kg(result.targetKg)} kg</dd>
+            </div>
+          </dl>
+
+          {result.warning && (
+            <p className="recommendation-warning">
+              {result.warning}
+            </p>
+          )}
+
+          <p>
+            {result.orderKg > 0
+              ? 'Additional inventory is suggested to meet expected demand within the selected coverage period.'
+              : 'Available inventory is sufficient to meet expected demand within the selected coverage period.'}
+          </p>
+        </div>
+      ) : (
+        <p
+          className="recommendation-callout"
+          role="alert"
+        >
+          {result.reason}
+        </p>
+      )}
+
+      <details className="replenishment-settings">
+        <summary>Optional planning settings</summary>
+
+        <div className="planning-fields">
+          <label>
+            Additional safety stock (kg)
+            <input
+              type="number"
+              min="0"
+              max="99999999.999"
+              step="0.001"
+              value={safetyKg}
+              onChange={event => {
+                const value = event.target.value;
+
+                if (value === '') {
+                  setSafetyKg('0');
+                } else if (
+                  Number.isFinite(Number(value)) &&
+                  Number(value) >= 0 &&
+                  Number(value) <= 99999999.999
+                ) {
+                  setSafetyKg(value);
+                }
+              }}
+            />
+          </label>
+        </div>
+
+        <p className="recommendation-hint">
+          Safety stock is an optional inventory buffer.
+          Leave it at zero if no additional buffer is
+          required.
+        </p>
+      </details>
+
+      <p className="recommendation-hint">
+        Suggestions update automatically when planning
+        settings change. The coverage period begins after
+        the verified stock date. This suggestion does not
+        account for supplier delivery delays, pending
+        deliveries, reservations, or storage limits.
+        Review the quantity before ordering. No order is
+        placed automatically.
+      </p>
+    </div>
+  );
 }
 
-function Direction({ direction = 'increase', tone }) {
-  return <span className={`recommendation-arrow ${direction} ${tone || ''}`} role="img" aria-label={direction === 'increase' ? 'Increase' : direction === 'decrease' ? 'Decrease' : 'No change'}/>;
-}
 
-function RecommendationSection({ title, children, subtitle }) {
-  return <section className="report-panel recommendation-section" aria-label={title}><header><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</header><div className="recommendation-products">{children}</div></section>;
+function ProductReport({ item, stock, range, asOf, inventoryAvailable, today }) {
+  const run = item.run;
+  const demand = forecastDemand(run, range);
+  return <section className="report-panel recommendation-product-report"><header><h2>{item.label}</h2><span className={`forecast-badge ${!run || run.stale || run.forecastEnd <= asOf ? 'needs-review' : ''}`}>{!run ? 'Forecast needed' : run.stale ? 'Forecast needs regeneration' : run.forecastEnd <= asOf ? 'Historical forecast' : 'Saved forecast'}</span></header><div className="recommendation-summary"><article><h3>Available stock</h3><strong>{stock?.complete && stock.kg !== null ? `${kg(stock.kg)} kg` : 'Unknown'}</strong><p>Closing balance as of {asOf || '—'}.</p>{stock?.count && <p>Physical count: {kg(stock.count.kg)} kg on {stock.count.date}.</p>}<p>{inventoryAvailable ? stock?.reason || 'Stock count needed.' : 'Inventory could not be loaded. Refresh the page.'}</p></article><article><h3>Forecast demand in selected range</h3><strong>{demand.kg === null ? 'Unavailable' : `${kg(demand.kg)} kg`}</strong><p>{range.start} – {range.end}</p>{demand.days > 0 && <p>{demand.days} saved forecast day(s) in this range.</p>}{run && <><p>Full forecast: {run.forecastStart} – {run.forecastEnd}</p><p>Sales used through {run.trainingEnd}. Model: {modelLabel(run.model)}.</p></>}{!run && <p>{item.reason || 'Generate the forecast on the Dashboard.'}</p>}{run?.stale && <p className="recommendation-warning">Historical result only: sales have changed since it was generated.</p>}{run && run.forecastEnd <= asOf && <p className="recommendation-warning">This forecast covers past dates. Import recent sales and regenerate it for current planning.</p>}</article></div><h3 className="planning-heading">Replenishment Recommendation</h3>{inventoryAvailable ? <PlanningForm key={`${run?.runId}-${stock?.count?.id}-${stock?.kg}-${stock?.complete}-${asOf}`} run={run} stock={stock} asOf={asOf} today={today}/> : <p className="recommendation-callout">Inventory could not be verified. Restock calculation is unavailable.</p>}{run && demand.days > 0 && <details className="daily-forecast"><summary>View daily forecast</summary><div className="forecast-table-wrap"><table><thead><tr><th>Date</th><th>Forecast (kg)</th></tr></thead><tbody>{run.values.filter(value => value.date >= range.start && value.date <= range.end).map(value => <tr key={value.date}><td>{value.date}</td><td>{kg(value.quantityKg)}</td></tr>)}</tbody></table></div></details>}</section>;
 }
 
 export default function RecommendationPage() {
   const { onLogout } = useOutletContext();
-  const [data, setData] = useState(loadRecommendationData);
+  const [data, setData] = useState(null);
   const [product, setProduct] = useState('all');
-  const [range, setRange] = useState(RECOMMENDATION_RANGE);
-  const [refreshing, setRefreshing] = useState(false);
-  const [notice, setNotice] = useState('');
-  const report = selectRecommendations(data, product, range);
-  const month = report.date && new Date(`${report.date}T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  async function refresh() {
-    setRefreshing(true); setNotice('Refreshing recommendations…');
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setData(loadRecommendationData()); setProduct('all'); setRange(RECOMMENDATION_RANGE); setRefreshing(false); setNotice('Original mock recommendations and filters restored.');
-  }
-  return <div className="weekly-report recommendation-page"><ReportToolbar title="Recommendation Report" products={RECOMMENDATION_PRODUCTS} product={product} onProduct={setProduct} range={range} onRange={setRange} onRefresh={refresh} refreshing={refreshing} onLogout={onLogout} refreshLabel="Refresh recommendations"/>
-    {(range.start !== RECOMMENDATION_RANGE.start || range.end !== RECOMMENDATION_RANGE.end) && <p className="range-summary">{range.start} – {range.end}</p>}<p className="report-status" role="status">{notice}</p>
-    {!report.products.length ? <section className="report-panel recommendation-empty"><p>No recommendation data in this date range.</p></section> : <>
-      <RecommendationSection title="Inventory Status by Product">{report.products.map(item => <article key={item.product} className="recommendation-item" aria-label={`${item.label} inventory`}><ProductSymbol label={item.label} tone={item.status.tone}/><div className="inventory-details"><div className="actual-percentage"><Direction direction="decrease" tone={item.status.tone}/><strong>{Math.round(item.percentage)}% of actual stock</strong></div><p className="available-stock">{item.available.toLocaleString()}kg In Stock</p><p className={`inventory-status ${item.status.tone}`}>{item.status.label}</p></div></article>)}</RecommendationSection>
-      <RecommendationSection title="Suggested Stock Levels">{report.products.map(item => <article key={item.product} className="recommendation-item" aria-label={`${item.label} suggested stock`}><ProductSymbol label={item.label}/><Direction direction={item.direction}/><strong className="suggested-percentage">{Math.round(item.suggestedPercentage)}% of total forecasted<br/> demand</strong></article>)}</RecommendationSection>
-      <RecommendationSection title="Replenishment Recommendation" subtitle={`Forecasted Demand for ${month}: ${report.totalForecast.toLocaleString()}kg`}>{report.products.map(item => <article key={item.product} className="recommendation-item" aria-label={`${item.label} replenishment`}><ProductSymbol label={item.label}/><Direction direction={item.replenishment > 0 ? 'increase' : 'steady'}/><strong className="replenishment-quantity">{item.replenishment.toLocaleString()}kg</strong></article>)}</RecommendationSection>
-    </>}
-  </div>;
+  const [range, setRange] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const [refreshing, setRefreshing] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    setRefreshing(true);
+    setData(null);
+    setError('');
+    loadRecommendationData(controller.signal, product).then(setData).catch(failure => { if (failure.name !== 'AbortError') setError(failure.message); }).finally(() => { if (!controller.signal.aborted) setRefreshing(false); });
+    return () => controller.abort();
+  }, [revision, product]);
+  const products = data?.forecasts?.products.map(item => ({ id: item.product, label: item.label })) || data?.inventory?.products || [];
+  const effectiveRange = range || forecastRange(data);
+const asOf =
+  data?.inventory?.range.end ||
+  data?.forecasts?.today ||
+  '';
+
+const inventoryToday = data?.inventory?.today || '';
+
+const inventoryAvailable = Boolean(
+  data?.inventory?.schemaReady &&
+  asOf &&
+  inventoryToday &&
+  asOf <= inventoryToday &&
+  (
+    !data.forecasts ||
+    data.forecasts.today === inventoryToday
+  )
+);
+  const selected = (data?.forecasts?.products || products.map(item => ({ product: item.id, label: item.label, run: null }))).filter(item => product === 'all' || product === item.product);
+  return <div className="weekly-report recommendation-page"><ReportToolbar title="Recommendation Report" products={products} product={product} onProduct={setProduct} range={effectiveRange} onRange={setRange} onRefresh={() => setRevision(value => value + 1)} refreshing={refreshing} onLogout={onLogout} refreshLabel="Refresh recommendations"/><p className="report-status" role="status">{refreshing ? 'Loading saved forecasts and stock…' : 'Restock suggestions are automatically calculated from verified inventory and forecasted demand.'}</p>{inventoryAvailable &&
+  asOf < inventoryToday && (
+    <p className="recommendation-callout">
+      Historical planning assessment based on the
+      closing stock as of {asOf}. The displayed stock
+      may not reflect subsequent transactions.
+      Verify current inventory and regenerate forecasts
+      before placing an order.
+    </p>
+)}<nav className="recommendation-links" aria-label="Recommendation actions"><Link to="/stocks">Record or verify stock</Link><Link to="/import">Import recent sales</Link><Link to="/dashboard">Generate forecasts</Link></nav>{error && <p className="recommendation-callout" role="alert">{error}</p>}{data?.errors.map((message, index) => <p key={index} className="recommendation-callout" role="alert">{message}</p>)}{data?.inventory && !data.inventory.schemaReady && <p className="recommendation-callout">Complete the stock database update before calculating replenishment.</p>}{selected.map(item => <ProductReport key={item.product} item={item} stock={data?.inventory?.balances.find(row => row.id === item.product)} range={effectiveRange} asOf={asOf} inventoryAvailable={inventoryAvailable} today={inventoryToday}/>)}{!refreshing && !selected.length && <section className="report-panel recommendation-product-report"><p>No product forecasts are available. Check the server connection and generate forecasts on the Dashboard.</p></section>}</div>;
 }

@@ -1,0 +1,55 @@
+.stocks-page .stock-value{font-size:clamp(24px,3vw,42px);white-space:normal;overflow-wrap:anywhere}.stock-card{gap:10px}.stock-count-reference{font:12px/1.5 Arial,sans-serif;margin:0;color:#62564f}.stock-comparison{line-height:1.5}.inventory-panel{display:flex;flex-direction:column;padding:14px;min-height:280px}.inventory-panel .inventory-chart{flex:1;min-height:210px;height:auto}.inventory-entry,.inventory-history,.inventory-guide{padding:20px}.inventory-entry,.inventory-history{margin-top:18px}.inventory-entry h2,.inventory-history h2,.inventory-guide h2{font:700 20px Georgia,serif;margin:0 0 12px}.inventory-hint{font:14px/1.6 Arial,sans-serif;color:#665b55}.inventory-entry fieldset{border:0;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.inventory-entry label{display:flex;flex-direction:column;gap:7px;font:14px Arial,sans-serif}.inventory-entry input,.inventory-entry select,.inventory-entry textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #c8b6aa;border-radius:5px;background:#fff;font:14px Arial,sans-serif;color:#30231e}.inventory-entry textarea{min-height:70px;resize:vertical}.inventory-wide{grid-column:1/-1}.inventory-entry .inventory-check{flex-direction:row;align-items:flex-start;line-height:1.5}.inventory-check input{width:18px;flex-shrink:0;margin-top:2px}.inventory-entry button{background:#611d20;color:#fff;padding:12px 18px;border:0;border-radius:5px;font-weight:700;cursor:pointer}.inventory-entry button:disabled{opacity:.6;cursor:wait}.inventory-table{overflow:auto}.inventory-table table{width:100%;border-collapse:collapse;text-align:left;font:14px/1.5 Arial,sans-serif}.inventory-table th{background:#fce1cd}.inventory-table th,.inventory-table td{padding:10px;border-bottom:1px solid #eadbd1;vertical-align:top}.inventory-table td:last-child{overflow-wrap:anywhere;min-width:120px}.inventory-alert{padding:12px;border:1px solid #8d2e30;color:#611d20;background:#fff3ed}.inventory-guide p{line-height:1.6}.inventory-entry input:focus-visible,.inventory-entry select:focus-visible,.inventory-entry textarea:focus-visible,.inventory-entry button:focus-visible{outline:3px solid #d49266;outline-offset:2px}@media(max-width:600px){.inventory-entry fieldset{grid-template-columns:1fr}.inventory-wide{grid-column:auto}.inventory-entry,.inventory-history,.inventory-guide{padding:14px}}
+
+/* Compact inventory save button */
+
+.inventory-entry button[type="submit"] {
+    width: fit-content;
+    min-width: 140px;
+    padding: 12px 24px;
+    justify-self: start;
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+/* Match dashboard typography */
+
+.stocks-page,
+.stocks-page h2,
+.stocks-page h3,
+.stocks-page p,
+.stocks-page label,
+.stocks-page input,
+.stocks-page select,
+.stocks-page textarea,
+.stocks-page button,
+.stocks-page table,
+.stocks-page .stock-value,
+.stocks-page .stock-count-reference,
+.stocks-page .stock-comparison {
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.stocks-page .stock-card h2,
+.stocks-page .stock-total h2 {
+    font-weight: 700;
+}
+
+.stocks-page .stock-value {
+    font-weight: 700;
+}
+
+.stocks-page .inventory-entry h2,
+.stocks-page .inventory-history h2 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* Consistent Stocks page typography */
+
+.stocks-page h1,
+.stocks-page h2,
+.stocks-page h3,
+.stocks-page h4 {
+    font-family: 'DM Sans', Arial, sans-serif !important;
+    font-weight: 700;
+}

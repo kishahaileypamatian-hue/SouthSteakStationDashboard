@@ -1,4 +1,47 @@
+# Node.js dependencies
 node_modules/
+
+# Production build
 dist/
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated test results
 playwright-report/
 test-results/
+playwright/.cache/
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+/api/config.php
+
+# Confidential business data
+/public/TEXT DATA.xlsx
+/south_steak_station.sql
+/VALIDATION-RESULTS.json
+
+# Runtime logs
+*.log
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.old
+*.zip
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/

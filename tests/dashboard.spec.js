@@ -22,7 +22,7 @@ test('desktop dashboard shows report and sidebar navigates all protected pages',
   await expect(page.locator('.login-card, .register-card')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.screenshot({ path: 'test-results/dashboard-desktop.png' });
-  for (const title of ['Stocks', 'Recommendation', 'Sentiment', 'Dashboard']) {
+  for (const title of ['Stocks', 'Recommendation', 'Sentiment Analysis', 'Dashboard']) {
     await page.getByRole('link', { name: title, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/${title.toLowerCase()}$`));
     await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute('aria-current', 'page');
@@ -30,7 +30,7 @@ test('desktop dashboard shows report and sidebar navigates all protected pages',
     if (title !== 'Dashboard') await expect(page.getByRole('heading', { name: title === 'Recommendation' ? 'Recommendation Report' : title, exact: true })).toBeVisible();
   }
   await page.goBack();
-  await expect(page.getByRole('link', { name: 'Sentiment', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Sentiment Analysis', exact: true })).toHaveAttribute('aria-current', 'page');
   expect(errors).toEqual([]);
 });
 

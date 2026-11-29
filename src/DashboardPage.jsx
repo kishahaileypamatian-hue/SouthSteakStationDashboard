@@ -1,46 +1,160 @@
-import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
-import { DEFAULT_RANGE, PRODUCTS, loadDashboardData, selectDashboardData } from './data/dashboardData';
-import { DemandChart, SalesChart, ShareChart } from './ReportCharts';
+import { useEffect, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { loadDashboardData } from './data/dashboardData';
+import {
+  DemandChart,
+  YearlySalesChart,
+  MonthlySalesChart,
+  SalesInsights
+} from './ReportCharts';
+import ReportToolbar from './ReportToolbar';
+import ForecastPanel from './ForecastPanel';
+import { forecastDisplayRange } from './data/forecastData';
 import './report.css';
 
-function ToolbarIcon({ name }) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">{name === 'calendar' ? <><rect x="3" y="5" width="18" height="17" rx="1"/><path d="M3 10h18M7 2v6m5-6v6m5-6v6M7 13h2m2 0h2m2 0h2M7 16h2m2 0h2m2 0h2M7 19h2m2 0h2m2 0h2"/></> : name === 'refresh' ? <><path d="M20 9a8 8 0 0 0-14-4L3 8m0-5v5h5M4 15a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></> : <><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10v10M3 7l9 5 9-5M7 4l10 6"/></>}</svg>;
-}
+const emptyRange = { start: '', end: '' };
+const amount = value => Number(value).toLocaleString('en-PH', { maximumFractionDigits: 2 });
 
 export default function DashboardPage() {
   const { onLogout } = useOutletContext();
-  const [data, setData] = useState(loadDashboardData);
+  const [data, setData] = useState(null);
   const [product, setProduct] = useState('all');
-  const [range, setRange] = useState(DEFAULT_RANGE);
-  const [draft, setDraft] = useState(DEFAULT_RANGE);
-  const [dateOpen, setDateOpen] = useState(false);
+  const [range, setRange] = useState(emptyRange);
+  const [reload, setReload] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
-  const [notice, setNotice] = useState('');
-  const selected = selectDashboardData(data, product, range);
-  const customRange = range.start !== DEFAULT_RANGE.start || range.end !== DEFAULT_RANGE.end;
-  function applyRange(event) {
-    event.preventDefault();
-    if (!draft.start || !draft.end) return setError('Choose a start and end date.');
-    if (draft.start > draft.end) return setError('End date must be on or after start date.');
-    setRange({ ...draft }); setError(''); setDateOpen(false); setNotice('Date range updated.');
-  }
-  async function refresh() {
-    setRefreshing(true); setNotice('');
-    await new Promise(resolve => setTimeout(resolve, 500));
-    setData(loadDashboardData()); setProduct('all'); setRange(DEFAULT_RANGE); setDraft(DEFAULT_RANGE); setDateOpen(false); setError(''); setRefreshing(false); setNotice('Latest mock data restored.');
-  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    setData(null);
+    loadDashboardData(product, range, controller.signal)
+      .then(result => {
+        if (!controller.signal.aborted) setData(result);
+      })
+      .catch(failure => {
+        if (!controller.signal.aborted) setError(failure.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [product, range.start, range.end, reload]);
+
+  const displayedRange = data?.range || range;
+  const products = data?.products || [{ id: 'ribeye', label: 'Ribeye Steak' }, { id: 'wagyu', label: 'Wagyu Cubes' }];
+  const hasSales = (data?.summary.salesRecords || 0) > 0;
+  const forecastMessage = data?.forecastStatus === 'available' ? 'Forecast available' : data?.forecastStatus === 'partial' ? 'Partial forecast' : 'Forecast not generated';
+
   return <div className="weekly-report">
-    <header className="report-toolbar"><h1>Weekly Report</h1><div className="report-controls">
-      <label className="product-control"><ToolbarIcon name="product"/><select aria-label="Product" value={product} onChange={event => { setProduct(event.target.value); setNotice(''); }}><option value="all">All Products</option>{PRODUCTS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-      <div className="date-control"><button className="report-icon-button" aria-label="Choose date range" aria-expanded={dateOpen} aria-controls="date-range-panel" onClick={() => { setDraft(range); setError(''); setDateOpen(!dateOpen); }}><ToolbarIcon name="calendar"/></button>
-      {dateOpen && <form id="date-range-panel" className="date-range-panel" onSubmit={applyRange} noValidate onKeyDown={event => { if (event.key === 'Escape') setDateOpen(false); }}><label>Start date<input type="date" value={draft.start} onChange={event => setDraft({ ...draft, start: event.target.value })}/></label><label>End date<input type="date" value={draft.end} onChange={event => setDraft({ ...draft, end: event.target.value })}/></label>{error && <p role="alert">{error}</p>}<button type="submit">Apply range</button></form>}</div>
-      <button className="report-icon-button refresh-button" aria-label="Refresh report" disabled={refreshing} aria-busy={refreshing} onClick={refresh}><ToolbarIcon name="refresh"/></button>
-      <button className="report-logout" onClick={onLogout}>Logout</button>
-    </div></header>
-    {customRange && <p className="range-summary">{range.start} – {range.end}</p>}
-    <p className="report-status" role="status">{refreshing ? 'Refreshing report…' : notice}</p>
-    <DemandChart rows={selected.demand}/><div className="report-bottom"><SalesChart rows={selected.trend}/><ShareChart shares={selected.shares}/></div>
+    <ReportToolbar title="Sales Report" products={products} product={product} onProduct={setProduct} range={displayedRange} onRange={value => setRange({ ...value })} onRefresh={() => setReload(value => value + 1)} refreshing={loading} onLogout={onLogout} refreshLabel="Refresh sales report"/>
+      <div className="import-data-wrapper">
+      <Link to="/import" className="import-data-button">
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 16V3" />
+          <path d="m7 8 5-5 5 5" />
+          <path d="M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+        </svg>
+        Import Data
+      </Link>
+    </div>
+    {displayedRange.start && displayedRange.end && <p className="range-summary">{displayedRange.start} – {displayedRange.end} · Sucat hub</p>}
+    {loading && <p className="report-message" role="status">Loading sales from the database…</p>}
+    {error && <div className="report-message report-error" role="alert"><p>{error}</p><button type="button" onClick={() => setReload(value => value + 1)}>Try again</button></div>}
+    {!loading && data && <>
+      {data.unresolvedImportIssues > 0 && <p className="report-message report-warning">{data.unresolvedImportIssues} sales import issues need review. Invalid-date quantities are excluded from dated reports.</p>}
+      {data.summary.missingQuantityRecords > 0 && <p className="report-message report-warning">{data.summary.missingQuantityRecords} records have missing quantities. Chart gaps mark incomplete daily totals.</p>}
+      <div className="sales-metrics">
+        <section><span>Quantity sold</span><strong>{amount(data.summary.quantityKg)} packs</strong></section>
+        <section><span>Sales revenue</span><strong>₱{amount(data.summary.revenuePhp)}</strong></section>
+        <section><span>Daily sales records</span><strong>{amount(data.summary.salesRecords)}</strong></section>
+      </div>
+      {!hasSales && <p className="report-message" role="status">No sales records in this range. Import the historical data or choose a date range containing sales.</p>}
+      {data.availableRange.start && <p className="report-note">Sales data available: {data.availableRange.start} – {data.availableRange.end}. Revenue reflects the recorded price for each sale date.</p>}
+      {data.staleForecastProducts > 0 && <p className="report-message report-warning">Saved forecasts in this range were excluded because sales have changed. Generate a new forecast.</p>}
+    </>}
+
+    <div className="demand-forecast-block">
+
+      {!loading && data && (
+        <>
+          <DemandChart
+            rows={data.demand}
+            series={data.demandSeries}
+            indicator={forecastMessage}
+          />
+
+          {data.forecastStatus !== 'available' && (
+            <p className="report-note demand-forecast-note">
+              {data.forecastStatus === 'partial'
+                ? 'Forecast lines appear for products with saved predictions in this range.'
+                : 'No current saved forecast covers this date range. Generate a forecast or use Show Forecast on Chart.'}
+            </p>
+          )}
+        </>
+      )}
+
+      <ForecastPanel
+        product={product}
+        onShowForecast={runs => {
+          const nextRange = forecastDisplayRange(runs);
+
+          if (nextRange) setRange(nextRange);
+
+          setReload(value => value + 1);
+        }}
+      />
+
+    </div>
+
+    {!loading && data && <>
+      {/* Historical Sales Analytics */}
+
+      <div className="historical-sales-section">
+
+        <div className="historical-section-heading">
+          <h2>Historical Sales Analytics</h2>
+
+          <p className="report-note">
+            Analyze yearly and monthly sales performance
+            for Ribeye Steak and Wagyu Cubes across
+            all available historical records.
+          </p>
+        </div>
+
+
+        <SalesInsights
+          records={data.historicalSales?.yearly ?? []}
+          products={products}
+        />
+
+        <MonthlySalesChart
+          records={data.historicalSales?.monthly ?? []}
+          products={products}
+        />
+
+        <YearlySalesChart
+          records={data.historicalSales?.yearly ?? []}
+          products={products}
+        />
+
+
+
+      </div>
+
+
+    </>}
+
   </div>;
 }

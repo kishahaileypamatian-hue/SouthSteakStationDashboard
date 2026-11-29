@@ -1,0 +1,217 @@
+.forecast-panel{border:1px solid #e3bc85;border-radius:10px;padding:22px;margin:24px 0;background:#fffdf8;color:#30201d}.forecast-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}.forecast-heading h2{margin:0;font-size:22px;color:#681c25}.forecast-panel p{line-height:1.6}.forecast-heading p{margin:8px 0}.forecast-actions{display:flex;gap:10px;flex-wrap:wrap}.forecast-actions button{border:1px solid #681c25;border-radius:6px;padding:10px 14px;background:white;color:#681c25;cursor:pointer;font:inherit}.forecast-actions .forecast-generate{background:#681c25;color:white}.forecast-actions button:disabled{opacity:.55;cursor:not-allowed}.forecast-product{border-top:1px solid #e3d7c5;margin-top:20px;padding-top:10px}.forecast-product h3{color:#681c25;font-size:18px}.forecast-warning,.forecast-error,.forecast-notice{padding:12px 15px;border-radius:6px}.forecast-warning{background:#fff3d6;border:1px solid #dbb260}.forecast-error{background:#fff0f0;color:#78232b;border:1px solid #e3b1b5}.forecast-notice{background:#edf6e8;border:1px solid #a4c597}.forecast-note{color:#64564b;font-size:14px}.forecast-table-wrap{overflow-x:auto}.forecast-panel table{width:100%;border-collapse:collapse;font-size:14px}.forecast-panel th,.forecast-panel td{padding:10px 12px;border-bottom:1px solid #e6dcca;text-align:left;white-space:nowrap}.forecast-panel th{background:#f5ecdf}.forecast-validation{margin-top:18px}.forecast-validation summary{font-weight:600;cursor:pointer;color:#681c25}.forecast-validation p{font-size:14px}@media(max-width:650px){.forecast-panel{padding:15px}.forecast-heading h2{font-size:20px}.forecast-actions{width:100%}.forecast-actions button{font-size:13px}.forecast-panel th,.forecast-panel td{padding:8px}}
+/* Forecasting model comparison */
+
+.forecast-comparison-button {
+    padding: 10px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 8px 0;
+    transition: background 0.2s;
+}
+
+.forecast-comparison-button:hover {
+    background: #f3f4f6;
+}
+
+.forecast-comparison-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.forecast-comparison-modal {
+    width: min(1100px, 94vw);
+    max-width: 94vw;
+    max-height: 88vh;
+    padding: 0;
+    margin: auto;
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #1f2937;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    overflow-y: auto;
+}
+
+.forecast-comparison-modal::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.forecast-comparison-content {
+    padding: 24px;
+}
+
+.forecast-comparison-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+
+.forecast-comparison-header h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #111827;
+}
+
+.forecast-comparison-header p {
+    margin: 6px 0 0;
+    color: #6b7280;
+}
+
+.forecast-comparison-close {
+    border: none;
+    background: #f3f4f6;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    color: #374151;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.forecast-comparison-winner {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 18px 0;
+}
+
+.forecast-comparison-winner span {
+    color: #166534;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.forecast-comparison-winner h3 {
+    margin: 8px 0;
+    font-size: 18px;
+    color: #14532d;
+}
+
+.forecast-comparison-winner strong {
+    display: block;
+    color: #15803d;
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.forecast-comparison-winner p {
+    margin: 5px 0;
+    font-size: 13px;
+    color: #166534;
+}
+
+.forecast-comparison-controls {
+    display: flex;
+    align-items: center;
+    margin: 16px 0;
+}
+
+.forecast-comparison-controls label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.forecast-comparison-controls input {
+    accent-color: #15803d;
+}
+
+.forecast-comparison-table {
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.forecast-comparison-table table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.forecast-comparison-table th {
+    padding: 12px;
+    text-align: left;
+    background: #f9fafb;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+.forecast-comparison-table td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #374151;
+}
+
+.forecast-comparison-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+.forecast-comparison-table tr.forecast-selected-model {
+    background: #f0fdf4;
+}
+
+.forecast-selected-model td {
+    color: #166534;
+    font-weight: 600;
+}
+
+.forecast-selected-label {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 7px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.forecast-comparison-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+    .forecast-comparison-content {
+        padding: 16px;
+    }
+
+    .forecast-comparison-header h2 {
+        font-size: 18px;
+    }
+}
+
+.forecast-demand-total {
+    font-size: 18px;
+    margin: 16px 0 6px;
+}
+
+.forecast-demand-total strong {
+    font-size: 26px;
+    font-weight: 700;
+    color: #7b1822;
+}
+
+.forecast-table-wrap tfoot th {
+    background: #f5f0e8;
+    border-top: 2px solid #7b1822;
+    padding: 12px;
+    font-weight: 700;
+}

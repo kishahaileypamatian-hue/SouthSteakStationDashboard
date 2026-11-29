@@ -7,7 +7,7 @@
 .product-control select{font-size:10px;background:transparent;border:0;max-width:105px;color:#514e44;cursor:pointer}
 .report-icon-button,.report-logout{height:34px;border:1px solid #111;background:transparent;border-radius:5px;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .report-icon-button{width:34px;padding:5px}.report-icon-button svg{width:23px;height:23px}.refresh-button{border-radius:50%}
-.report-logout{padding:0 13px;font-family:Georgia,serif;font-size:10px}.report-icon-button:hover,.report-logout:hover{background:#f0e7c7}.report-icon-button:disabled{opacity:.5;cursor:wait}
+.report-logout{padding:0 13px;font-family:Georgia,serif;font-size:10px;background:#b42318;border-color:#8c1f15;color:#fff;font-weight:700}.report-icon-button:hover{background:#f0e7c7}.report-logout:hover{background:#cf2f24;border-color:#a1261b}.report-icon-button:disabled{opacity:.5;cursor:wait}
 .date-control{position:relative}.date-range-panel{position:absolute;right:0;top:43px;z-index:5;width:245px;background:#fff;border:1px solid #cb9b35;border-radius:8px;padding:16px;margin:0;box-shadow:0 5px 18px #0002}
 .date-range-panel label{display:block;font-size:12px;margin-bottom:12px}.date-range-panel input{display:block;width:100%;margin-top:5px;border:1px solid #aaa;padding:7px}.date-range-panel button{background:#cb9b35;border:0;border-radius:5px;padding:8px 14px;font-size:12px}.date-range-panel p{font-size:12px;color:#ae1919}
 .report-panel{min-width:0;background:#fff;border:1px solid #ffac7e;border-radius:12px;padding:12px 14px 4px}
@@ -21,3 +21,469 @@
 @media(max-width:950px){.weekly-report{padding:20px}.report-toolbar h1{font-size:24px}.report-bottom{gap:12px}.share-chart{gap:12px}.doughnut-wrap{width:155px;height:155px}.chart-heading h2{font-size:16px}}
 @media(max-width:760px){.report-bottom{grid-template-columns:1fr}.report-toolbar{flex-wrap:wrap;gap:14px}.report-controls{margin-left:auto}.line-chart{height:230px}.share-chart{height:220px}.doughnut-wrap{width:200px;height:200px}}
 @media(max-width:420px){.weekly-report{padding:18px 12px}.report-toolbar h1{font-size:24px}.report-controls{margin-left:0;width:100%;justify-content:space-between;gap:6px}.chart-heading{align-items:flex-start;flex-wrap:wrap;gap:8px}.chart-heading h2{font-size:15px}.forecast-badge{min-width:110px}.doughnut-wrap{width:160px;height:160px}.share-chart{gap:12px}.date-range-panel{right:-75px;width:240px}.report-panel{padding:12px 9px 6px}}
+
+.sales-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.sales-metrics section{background:#fff;border:1px solid #ffac7e;border-radius:10px;padding:16px;min-width:0}
+.sales-metrics span{display:block;font-size:12px;color:#555;margin-bottom:8px}
+.sales-metrics strong{font-size:22px;overflow-wrap:anywhere}
+.report-message{padding:12px 16px;background:#fff;border:1px solid #ddd;border-radius:8px;font-size:13px;line-height:1.5}
+.report-warning{background:#fff9e7;border-color:#cb9b35}
+.report-error{color:#ae1919;border-color:#ae1919}
+.report-error button{background:#cb9b35;border:0;border-radius:5px;padding:8px 14px;cursor:pointer}
+.report-note{font-size:12px;color:#555;line-height:1.5;margin:10px 0}
+@media(max-width:600px){.sales-metrics{grid-template-columns:1fr}.sales-metrics strong{font-size:20px}}
+
+/* Daily and weekly demand chart toggle */
+
+.demand-chart-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.demand-chart-toolbar .report-note {
+    margin: 0;
+}
+
+.demand-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid #7b1822;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.demand-view-toggle button {
+    padding: 7px 16px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: #7b1822;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.demand-view-toggle button:hover {
+    background: #f5e8e8;
+}
+
+.demand-view-toggle button.active {
+    background: #7b1822;
+    color: #ffffff;
+}
+
+.demand-view-toggle button:focus-visible {
+    outline: 2px solid #7b1822;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .demand-chart-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* =========================================
+   HISTORICAL SALES ANALYTICS
+   ========================================= */
+
+.historical-sales-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin: 26px 0 20px;
+}
+
+.historical-section-heading {
+    padding: 0 2px;
+}
+
+.historical-section-heading h2 {
+    margin: 0;
+    color: #7b1822;
+    font-family: Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.historical-section-heading .report-note {
+    margin: 6px 0 0;
+    color: #655850;
+    font-size: 13px;
+}
+
+.historical-sales-panel {
+    min-width: 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #ffac7e;
+    border-radius: 12px;
+}
+
+.historical-sales-panel .chart-heading {
+    margin-bottom: 16px;
+}
+
+.historical-sales-panel .chart-heading h2 {
+    color: #7b1822;
+    font-size: 18px;
+}
+
+.historical-chart-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.historical-chart-toolbar .report-note {
+    margin: 0;
+}
+
+.historical-bar-chart {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 320px;
+    margin: 8px 0 16px;
+}
+
+.historical-sales-panel > .report-note {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #655850;
+}
+
+
+/* =========================================
+   YEAR SELECTOR
+   ========================================= */
+
+.historical-year-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #7b1822;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.historical-year-control select {
+    min-width: 110px;
+    padding: 9px 14px;
+    border: 1px solid #7b1822;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #7b1822;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.historical-year-control select:hover {
+    background: #fff6ef;
+}
+
+.historical-year-control select:focus-visible {
+    outline: 2px solid #7b1822;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   HISTORICAL METRIC TOGGLE
+   ========================================= */
+
+.historical-chart-toolbar .demand-view-toggle {
+    flex-shrink: 0;
+}
+
+.historical-chart-toolbar .demand-view-toggle button {
+    padding: 9px 16px;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+
+/* =========================================
+   DESCRIPTIVE SALES INSIGHTS
+   ========================================= */
+
+.sales-insights-panel {
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #ffac7e;
+    border-radius: 12px;
+}
+
+.sales-insights-panel .chart-heading h2 {
+    color: #7b1822;
+    font-size: 18px;
+}
+
+.sales-insights-panel > .report-note {
+    margin: 10px 0 20px;
+}
+
+.sales-insight-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.sales-insight-card {
+    min-width: 0;
+    background: #fff8f0;
+    border: 1px solid #efd5bb;
+    border-radius: 10px;
+    padding: 20px 16px;
+}
+
+.sales-insight-card > span {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #766050;
+    margin-bottom: 10px;
+}
+
+.sales-insight-card h3 {
+    margin: 0 0 12px;
+    color: #352322;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.sales-insight-card strong {
+    display: block;
+    color: #7b1822;
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.3;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.sales-insight-card strong.negative {
+    color: #b42318;
+}
+
+.sales-insight-card strong.positive {
+    color: #287a45;
+}
+
+.sales-insight-card small {
+    display: block;
+    margin-top: 12px;
+    color: #766050;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   AUTOMATIC DESCRIPTIVE SUMMARY
+   ========================================= */
+
+.sales-insight-summary {
+    padding: 18px 20px;
+    border: 1px solid #ead2bd;
+    border-left: 4px solid #7b1822;
+    border-radius: 8px;
+    background: #fffaf4;
+}
+
+.sales-insight-summary h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: #7b1822;
+    font-weight: 700;
+}
+
+.sales-insight-summary p {
+    margin: 8px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #51433d;
+}
+
+.sales-insight-summary .report-note {
+    font-size: 12px;
+    color: #766050;
+}
+
+
+/* =========================================
+   RESPONSIVE HISTORICAL ANALYTICS
+   ========================================= */
+
+@media (min-width: 1250px) {
+    .historical-bar-chart {
+        height: 360px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .sales-insight-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .historical-sales-section {
+        gap: 14px;
+        margin-top: 20px;
+    }
+
+    .historical-section-heading h2 {
+        font-size: 19px;
+    }
+
+    .historical-sales-panel,
+    .sales-insights-panel {
+        padding: 16px;
+    }
+
+    .historical-chart-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .historical-bar-chart {
+        height: 290px;
+    }
+
+    .sales-insight-card {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .historical-sales-panel,
+    .sales-insights-panel {
+        padding: 12px;
+    }
+
+    .historical-bar-chart {
+        height: 260px;
+    }
+
+    .historical-chart-toolbar .demand-view-toggle {
+        width: 100%;
+    }
+
+    .historical-chart-toolbar .demand-view-toggle button {
+        flex: 1;
+        padding: 9px 6px;
+        font-size: 12px;
+    }
+
+    .sales-insight-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .sales-insight-summary {
+        padding: 14px;
+    }
+}
+
+/* =========================================
+   COMBINED DEMAND AND FORECAST PANEL
+   ========================================= */
+
+.demand-forecast-block {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #ffac7e;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+/* Remove the individual chart border */
+
+.demand-forecast-block .demand-panel {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+/* Integrate the forecasting panel below the chart */
+
+.demand-forecast-block .forecast-panel {
+    border: none;
+    border-top: 1px solid #e3d7c5;
+    border-radius: 0;
+    background: transparent;
+    padding: 20px 0 0;
+    margin: 16px 0 0;
+}
+
+/* Compact product rows */
+
+.demand-forecast-block .forecast-product {
+    border-top: 1px solid #e3d7c5;
+    margin-top: 12px;
+    padding-top: 12px;
+}
+
+.forecast-product-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.forecast-product-row h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #681c25;
+}
+
+.forecast-product-row > .forecast-comparison-button {
+    margin: 0;
+}
+
+/* Daily expected demand inside the modal */
+
+.forecast-detail-table tfoot th {
+    background: #f5ecdf;
+    border-top: 2px solid #681c25;
+    font-weight: 700;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    .demand-forecast-block {
+        padding: 12px;
+    }
+
+    .forecast-product-row {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .forecast-product-row h3 {
+        font-size: 15px;
+    }
+}

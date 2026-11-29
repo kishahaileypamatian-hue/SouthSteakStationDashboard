@@ -1,25 +1,51 @@
-// Demo only: accounts are kept in memory and disappear on refresh.
-const accounts = [{ name: 'Demo', username: 'demo', email: 'demo@southsteak.com', password: 'Steak123!' }];
-const delay = () => new Promise(resolve => setTimeout(resolve, 1100));
+let csrfToken = '';
+const endpoint = '/api/index.php';
 
-// Screenshot-driven mock only. A real reset must verify a server-issued reset token.
-export async function changePassword(email, password) {
-  await delay();
-  const account = accounts.find(account => account.email === email.trim().toLowerCase());
-  if (!account) throw new Error('No mock account uses this email. Check the address or create an account first.');
-  account.password = password;
+async function request(action, body) {
+  if (body && !csrfToken) await getSession();
+  let response;
+  try {
+    response = await fetch(`${endpoint}?action=${encodeURIComponent(action)}`, {
+      method: body ? 'POST' : 'GET',
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken } : {},
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch {
+    throw new Error('Cannot reach the server. Check that Apache and MySQL are running.');
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('The server returned an invalid response. Check the PHP API path.');
+  }
+  if (data.csrfToken) csrfToken = data.csrfToken;
+  if (!response.ok) throw new Error(data.message || 'The request failed. Please try again.');
+  return data;
+}
+
+export async function getSession() {
+  return (await request('session')).user;
 }
 
 export async function loginAccount(email, password) {
-  await delay();
-  return accounts.some(account => account.email === email.trim().toLowerCase() && account.password === password);
+  return (await request('login', { email, password })).user;
 }
 
 export async function registerAccount(values) {
-  await delay();
-  const email = values.email.trim().toLowerCase();
-  const username = values.username.trim();
-  if (accounts.some(account => account.email === email)) throw new Error('An account with this email already exists. Please log in or use another email.');
-  if (accounts.some(account => account.username.toLowerCase() === username.toLowerCase())) throw new Error('This username is already taken. Please choose another.');
-  accounts.push({ name: values.name.trim(), username, email, password: values.password });
+  return request('register', values);
+}
+
+export async function logoutAccount() {
+  return request('logout', {});
+}
+
+export async function changePassword(email, password, token, confirmPassword) {
+  return request('reset-password', { email, password, token, confirmPassword });
+}
+
+export async function getCsrfToken() {
+  await getSession();
+  return csrfToken;
 }
