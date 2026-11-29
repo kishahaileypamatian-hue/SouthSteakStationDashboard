@@ -105,10 +105,6 @@ export default function SentimentCharts({ historical }) {
             <div className="sentiment-history-panel">
                 <h3>Yearly Sentiment Distribution</h3>
 
-                <p>
-                    Number of customer feedback entries
-                    classified by sentiment each year.
-                </p>
 
                 <div className="sentiment-history-chart">
                     <Bar
@@ -121,13 +117,6 @@ export default function SentimentCharts({ historical }) {
                 </div>
             </div>
 
-            <p className="sentiment-history-note">
-                The chart follows the selected date, product,
-                search and verification filters. Clicking
-                a sentiment face only filters the feedback
-                table. Zero recorded reviews do not indicate
-                neutral sentiment.
-            </p>
         </section>
     );
 }

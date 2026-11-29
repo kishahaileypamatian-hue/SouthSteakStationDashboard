@@ -227,11 +227,7 @@ const options = {
 
       <div className="demand-chart-toolbar">
 
-        <p className="report-note">
-          Solid lines: actual sales.
-          Dashed lines: expected demand.
-          Missing values appear as gaps.
-        </p>
+
 
         <div
           className="demand-view-toggle"
@@ -265,13 +261,7 @@ const options = {
 
       </div>
 
-      {isWeekly && (
-        <p className="report-note">
-          Each point represents the total demand for
-          seven consecutive days. Incomplete weeks
-          are displayed as gaps.
-        </p>
-      )}
+
 
       <div className="line-chart">
 
@@ -568,10 +558,6 @@ export function YearlySalesChart({
       className="historical-sales-panel"
     >
       <div className="historical-chart-toolbar">
-        <p className="report-note">
-          Compare annual sales performance
-          across products.
-        </p>
 
         <HistoricalMetricToggle
           mode={mode}
@@ -594,14 +580,6 @@ export function YearlySalesChart({
           <EmptyChart />
         )}
       </div>
-
-      <p className="report-note">
-        Covers all available historical sales,
-        independently of the dashboard date filter.
-        Faded bars indicate incomplete periods or
-        incomplete revenue records. Missing data
-        is not treated as zero.
-      </p>
 
 
     </ChartPanel>
@@ -876,10 +854,7 @@ export function SalesInsights({
       title="Descriptive Sales Insights"
       className="sales-insights-panel"
     >
-      <p className="report-note">
-        Analysis based on complete annual sales
-        records from {firstYear} to {lastYear}.
-      </p>
+  
 
       <div className="sales-insight-grid">
 

@@ -19,7 +19,12 @@ export default function DashboardLayout({ onLogout, user, onUserChange }) {
   }}>
     <div className="dashboard-frame">
       <header className="mobile-navigation"><button ref={toggle} type="button" aria-expanded={open} aria-controls="dashboard-sidebar" onClick={() => setOpen(!open)}><span aria-hidden="true">{open ? '×' : '☰'}</span>{open ? 'Close menu' : 'Open menu'}</button></header>
-      <Sidebar open={open} onNavigate={closeMenu} onLogout={onLogout}/>
+      <Sidebar
+  open={open}
+  onNavigate={closeMenu}
+  onLogout={onLogout}
+  user={user}
+/>
       <main className="dashboard-content" aria-label={pathname === '/dashboard' ? 'Dashboard' : `${pathname.slice(1)} page`}><Outlet context={{ onLogout, user, onUserChange }}/></main>
     </div>
   </div>;

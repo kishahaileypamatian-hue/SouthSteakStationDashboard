@@ -576,3 +576,76 @@ tr.forecast-selected-model {
         white-space: normal;
     }
 }
+
+/* Unified Dashboard Page Typography */
+
+.dashboard-content h1 {
+  font-family: 'DM Sans', Arial, sans-serif !important;
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase;
+  color: #111111 !important;
+}
+
+.dashboard-content h2,
+.dashboard-content h3 {
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.dashboard-content button,
+.dashboard-content input,
+.dashboard-content select,
+.dashboard-content textarea {
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+.sentiment-page,
+.sentiment-item span,
+.profile-page {
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+@media (max-width: 600px) {
+  .dashboard-content h1 {
+    font-size: 25px !important;
+  }
+}
+
+/* Align Daily / Weekly toggle to the right */
+
+.demand-chart-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+}
+
+.demand-chart-toolbar .report-note {
+  margin-right: auto;
+}
+
+.demand-view-toggle {
+  margin-left: auto;
+  margin-top: 12px;
+  flex-shrink: 0;
+}
+
+/* Consistent Logout Button Color */
+
+.dashboard-content button[class*="logout"],
+.dashboard-content .sentiment-logout,
+.dashboard-content .profile-heading > button {
+  background: #681923 !important;
+  border-color: #681923 !important;
+  color: #ffffff !important;
+}
+
+.dashboard-content button[class*="logout"]:hover,
+.dashboard-content .sentiment-logout:hover,
+.dashboard-content .profile-heading > button:hover {
+  background: #50121b !important;
+  border-color: #50121b !important;
+}

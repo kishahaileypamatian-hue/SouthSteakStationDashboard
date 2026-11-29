@@ -59,16 +59,41 @@ export default function ProfilePage() {
 
   const disabled = loading || Boolean(busy) || Boolean(error.load);
   return <div className="profile-page">
-    <header className="profile-heading"><div><h1>Profile Settings</h1><p>Update your name or password.</p></div><button type="button" disabled={Boolean(busy)} onClick={onLogout}>Logout</button></header>
+    <header className="profile-heading"><div><h1>Profile Settings</h1>
+</div><button type="button" disabled={Boolean(busy)} onClick={onLogout}>Logout</button></header>
     {loading && <p role="status">Loading your profile…</p>}
     {error.load && <div role="alert" className="profile-error"><p>{error.load}</p><button type="button" onClick={() => setReload(value => value + 1)}>Try again</button></div>}
+    
+    <section className="profile-account-overview">
+
+  <div className="profile-avatar">
+    {user?.name?.trim().charAt(0).toUpperCase() || 'U'}
+  </div>
+
+  <div className="profile-account-details">
+    <h2>{user?.name}</h2>
+    <p>{user?.email}</p>
+
+    <div className="profile-account-badges">
+      <span className="profile-role">
+        {user?.role === 'owner' ? 'Owner' : 'Staff'}
+      </span>
+
+      <span className="profile-active">
+        Active
+      </span>
+    </div>
+  </div>
+
+</section>
+    
     <div className="profile-cards">
       <section className="profile-card" aria-labelledby="profile-name-title"><h2 id="profile-name-title">Your name</h2><form onSubmit={event => save(event, 'name')}>
         <fieldset disabled={disabled}><label htmlFor="profile-name">Name</label><input id="profile-name" name="name" type="text" autoComplete="name" maxLength={150} required value={name} onChange={event => { setName(event.target.value); setError(previous => ({ ...previous, name: '' })); setNotice(previous => ({ ...previous, name: '' })); }}/><p className="profile-hint">Up to 150 UTF-8 bytes.</p><button type="submit">{busy === 'name' ? 'Saving…' : 'Save name'}</button></fieldset>
         {error.name && <p className="profile-error" role="alert">{error.name}</p>}{notice.name && <p className="profile-success" role="status">{notice.name}</p>}
       </form></section>
       <section className="profile-card" aria-labelledby="profile-password-title"><h2 id="profile-password-title">Change password</h2><form onSubmit={event => save(event, 'password')}>
-        <fieldset disabled={disabled}>{[['currentPassword','Current password','current-password'],['password','New password','new-password'],['confirmPassword','Confirm new password','new-password']].map(([key, label, autoComplete]) => <div className="profile-field" key={key}><label htmlFor={`profile-${key}`}>{label}</label><input id={`profile-${key}`} name={key} type="password" autoComplete={autoComplete} required maxLength={72} value={passwords[key]} onChange={event => { setPasswords(previous => ({ ...previous, [key]: event.target.value })); setError(previous => ({ ...previous, password: '' })); setNotice(previous => ({ ...previous, password: '' })); }}/></div>)}<p className="profile-hint">Use 8–72 bytes. Other sessions will need to sign in again after the change.</p><button type="submit">{busy === 'password' ? 'Updating…' : 'Change password'}</button></fieldset>
+        <fieldset disabled={disabled}>{[['currentPassword','Current password','current-password'],['password','New password','new-password'],['confirmPassword','Confirm new password','new-password']].map(([key, label, autoComplete]) => <div className="profile-field" key={key}><label htmlFor={`profile-${key}`}>{label}</label><input id={`profile-${key}`} name={key} type="password" autoComplete={autoComplete} required maxLength={72} value={passwords[key]} onChange={event => { setPasswords(previous => ({ ...previous, [key]: event.target.value })); setError(previous => ({ ...previous, password: '' })); setNotice(previous => ({ ...previous, password: '' })); }}/></div>)}<button type="submit">{busy === 'password' ? 'Updating…' : 'Change password'}</button></fieldset>
         {error.password && <p className="profile-error" role="alert">{error.password}</p>}{notice.password && <p className="profile-success" role="status">{notice.password}</p>}
       </form></section>
     </div>

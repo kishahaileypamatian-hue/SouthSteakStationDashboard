@@ -12,6 +12,7 @@ import DashboardLayout from './DashboardLayout';
 import ForgotPasswordPage from './ForgotPasswordPage';
 import SentimentPage from './SentimentPage';
 import ProfilePage from './ProfilePage';
+import ManageUsersPage from './ManageUsersPage';
 import { getSession, loginAccount, logoutAccount } from './mockAuth';
 const photos = import.meta.glob('/public/steak.jpg', { eager: true, query: '?url', import: 'default' });
 const steakPhoto = photos['/public/steak.jpg'];
@@ -120,7 +121,7 @@ function App() {
         <Route path="/recommendation" element={<RecommendationPage/>}/>
         <Route path="/sentiment" element={<SentimentPage/>}/>
         <Route path="/profile" element={<ProfilePage/>}/>
-      </Route>
+        <Route path ="/manage-users"element={user?.role === 'owner'? <ManageUsersPage/> : <Navigate to="/dashboard" replace/>}/></Route>
       <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace/>}/>
     </Routes>
   </BrowserRouter>;

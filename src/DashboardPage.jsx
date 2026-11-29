@@ -126,11 +126,7 @@ export default function DashboardPage() {
         <div className="historical-section-heading">
           <h2>Historical Sales Analytics</h2>
 
-          <p className="report-note">
-            Analyze yearly and monthly sales performance
-            for Ribeye Steak and Wagyu Cubes across
-            all available historical records.
-          </p>
+
         </div>
 
 
