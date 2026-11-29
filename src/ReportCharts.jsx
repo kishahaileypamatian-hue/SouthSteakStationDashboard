@@ -603,11 +603,7 @@ export function YearlySalesChart({
         is not treated as zero.
       </p>
 
-      {mode === 'revenue' && (
-        <p className="report-note">
-            Revenue is calculated using recorded sales quantities and product prices applicable on each sale date.
-        </p>
-      )}
+
     </ChartPanel>
   );
 }
@@ -714,11 +710,7 @@ export function MonthlySalesChart({
 
  
 
-      {mode === 'revenue' && (
-        <p className="report-note">
-          Revenue is calculated using recorded sales quantities and product prices applicable on each sale date.
-        </p>
-      )}
+ 
     </ChartPanel>
   );
 }

@@ -8,6 +8,7 @@ return [
     'db_password' => getenv('SSS_DB_PASSWORD') !== false
         ? getenv('SSS_DB_PASSWORD')
         : '',
+    'db_ssl_ca' => getenv('SSS_DB_SSL_CA') ?: '',
     'app_url' => getenv('SSS_APP_URL') ?: 'http://localhost:5173',
     'session_timeout_seconds' => 1800,
 ];

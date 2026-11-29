@@ -39,7 +39,15 @@ try {
             $where[] = "LOCATE(?,CONCAT_WS(' ',r.customer_name,r.review_text,r.keywords)) > 0";
             $args[] = trim($search);
         }
-        $join = ' FROM customer_reviews r LEFT JOIN sentiment_results s ON s.id = (SELECT MAX(latest.id) FROM sentiment_results latest WHERE latest.review_id = r.id) LEFT JOIN sentiment_details d ON d.result_id = s.id WHERE ' . implode(' AND ',$where);
+        $join = ' FROM customer_reviews r
+    LEFT JOIN (
+        SELECT review_id, MAX(id) AS latest_id
+        FROM sentiment_results
+        GROUP BY review_id
+    ) latest ON latest.review_id = r.id
+    LEFT JOIN sentiment_results s ON s.id = latest.latest_id
+    LEFT JOIN sentiment_details d ON d.result_id = s.id
+    WHERE ' . implode(' AND ', $where);
         $connection->beginTransaction();
         $statement = $connection->prepare("SELECT COUNT(*) total,COALESCE(SUM(s.sentiment = 'positive'),0) positive,COALESCE(SUM(s.sentiment = 'neutral'),0) neutral,COALESCE(SUM(s.sentiment = 'negative'),0) negative,COALESCE(SUM(s.id IS NULL),0) unanalyzed,COALESCE(SUM(COALESCE(d.needs_review,1) = 1),0) pending" . $join);
         $statement->execute($args);
