@@ -448,9 +448,13 @@ function feedbackWordCloud(iterable $reviews, int $limit = 50): array
 'ganyan', 'ganun', 'ganon',
 'bakit', 'paano', 'ano', 'saan',
 'sino', 'alin', 'kaya', 'dahil',
-'meron', 'mayroon'
-    ], true);
+'meron', 'mayroon',
 
+// Business and product name exclusions
+'south', 'steak', 'steaks', 'station',
+'ribeye', 'ribeyes', 'wagyu', 'wagyus',
+'southsteak', 'southsteakstation', 'sss'
+    ], true);
     // Normalize selected word variations.
     $lemma = [
         'steaks' => 'steak',
@@ -511,6 +515,13 @@ function feedbackWordCloud(iterable $reviews, int $limit = 50): array
             $text
         );
 
+// Remove business name phrases.
+$text = preg_replace(
+    '/\bsouth[\s-]+steak(?:[\s-]+station)?\b/iu',
+    ' ',
+    $text
+);
+
         // Step 2: Tokenization.
         preg_match_all(
             "/[\p{L}]+(?:'[\p{L}]+)?/u",
@@ -532,6 +543,11 @@ function feedbackWordCloud(iterable $reviews, int $limit = 50): array
 
             // Step 4: Normalize word variations.
             $word = $lemma[$word] ?? $word;
+
+            // Recheck stop words after normalization.
+            if (isset($stopWords[$word])) {
+                continue;
+            }
 
             // Step 5: Count word occurrences.
             $frequency[$word] =

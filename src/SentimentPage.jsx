@@ -92,7 +92,7 @@ function ReviewForm({ row, onSaved }) {
 const SENTIMENT_SECTIONS = [
   { id: 'sentiment-overview', label: 'Overview' },
   { id: 'sentiment-history', label: 'Historical Trends' },
-  { id: 'sentiment-wordcloud', label: 'Word Cloud' },
+  { id: 'sentiment-wordcloud', label: 'Word Clouds' },
   { id: 'sentiment-records', label: 'Feedback Records' },
 ];
 
@@ -141,12 +141,43 @@ export default function SentimentPage() {
 >
   <SentimentCharts historical={data.historicalSentiment}/>
 </div>
-  <div
+
+<section
   id="sentiment-wordcloud"
-  className="quick-link-section"
+  className="quick-link-section sentiment-wordclouds"
 >
-  <FeedbackWordCloud data={data.wordCloud}/>
-</div>
+  <div className="sentiment-wordclouds-heading">
+    <h2>Customer Feedback Word Clouds</h2>
+
+    <p>
+      Frequently occurring words grouped by
+      customer feedback sentiment classification.
+    </p>
+  </div>
+
+  <div className="sentiment-wordcloud-grid">
+
+    <FeedbackWordCloud
+      data={data.wordClouds?.positive}
+      sentiment="positive"
+      title="Positive Feedback Word Cloud"
+    />
+
+    <FeedbackWordCloud
+      data={data.wordClouds?.neutral}
+      sentiment="neutral"
+      title="Neutral Feedback Word Cloud"
+    />
+
+    <FeedbackWordCloud
+      data={data.wordClouds?.negative}
+      sentiment="negative"
+      title="Negative Feedback Word Cloud"
+    />
+
+  </div>
+</section>
+
 
 <section
   id="sentiment-records"

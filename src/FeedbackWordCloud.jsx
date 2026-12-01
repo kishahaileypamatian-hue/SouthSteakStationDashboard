@@ -4,17 +4,39 @@ import { useEffect, useRef, useState } from 'react';
 const WIDTH = 1000;
 const HEIGHT = 440;
 
-const COLORS = [
-  '#681923',
-  '#963c40',
-  '#a97739',
-  '#77513c',
-  '#50332d',
-  '#bd863e',
-  '#8b5e54'
-];
+const SENTIMENT_COLORS = {
+  positive: [
+    '#166534',
+    '#15803d',
+    '#287d46',
+    '#388e3c',
+    '#4d7c0f',
+    '#3f7954',
+    '#56853b'
+  ],
 
-function generateLayout(words) {
+  neutral: [
+    '#854d0e',
+    '#a16207',
+    '#92702d',
+    '#a47723',
+    '#795548',
+    '#96713c',
+    '#806044'
+  ],
+
+  negative: [
+    '#991b1b',
+    '#b91c1c',
+    '#b93434',
+    '#9f1239',
+    '#be4545',
+    '#881337',
+    '#a83246'
+  ]
+};
+
+function generateLayout(words, colors) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
@@ -78,7 +100,7 @@ function generateLayout(words) {
         x,
         y,
         box,
-        color: COLORS[placed.length % COLORS.length]
+        color: colors[placed.length % colors.length]
       });
 
       break;
@@ -88,7 +110,11 @@ function generateLayout(words) {
   return placed;
 }
 
-export default function FeedbackWordCloud({ data }) {
+export default function FeedbackWordCloud({
+  data,
+  sentiment = 'positive',
+  title = 'Positive Feedback Word Cloud'
+}) {
   const [layout, setLayout] = useState([]);
   const [selected, setSelected] = useState(null);
   const [showFrequency, setShowFrequency] = useState(false);
@@ -101,7 +127,13 @@ export default function FeedbackWordCloud({ data }) {
     function arrangeWords() {
       if (cancelled) return;
 
-      setLayout(generateLayout(data?.words || []));
+      setLayout(
+  generateLayout(
+    data?.words || [],
+    SENTIMENT_COLORS[sentiment] ||
+      SENTIMENT_COLORS.positive
+  )
+);
       setSelected(null);
     }
 
@@ -114,7 +146,7 @@ export default function FeedbackWordCloud({ data }) {
     return () => {
       cancelled = true;
     };
-  }, [data]);
+  }, [data, sentiment]);
 
   if (!data) return null;
 
@@ -122,20 +154,20 @@ export default function FeedbackWordCloud({ data }) {
 
   return (
     <section
-      className="feedback-wordcloud"
-      aria-labelledby="feedback-wordcloud-title"
+    className={`feedback-wordcloud wordcloud-${sentiment}`}
+    aria-labelledby={`feedback-wordcloud-title-${sentiment}`}
     >
 
       <div className="wordcloud-header">
         <div>
-          <h2 id="feedback-wordcloud-title">
-            Customer Feedback Word Cloud
-          </h2>
+            <h2 id={`feedback-wordcloud-title-${sentiment}`}>
+            {title}
+            </h2>
 
-          <p>
+            <p>
             Frequently occurring words from
-            matching customer feedback.
-          </p>
+            customer feedback classified as {sentiment}.
+            </p>
         </div>
 
         <button
@@ -186,10 +218,11 @@ export default function FeedbackWordCloud({ data }) {
 
       {words.length === 0 ? (
 
-        <div className="wordcloud-empty">
-          No meaningful words were found in the
-          selected customer feedback.
-        </div>
+    <div className="wordcloud-empty">
+    {data.reviewCount === 0
+        ? `No ${sentiment} feedback available.`
+        : `No meaningful words were found in the ${sentiment} feedback.`}
+    </div>
 
       ) : (
 
@@ -199,7 +232,7 @@ export default function FeedbackWordCloud({ data }) {
             ref={svgRef}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             role="group"
-            aria-label="Customer feedback word cloud"
+            aria-label={`${sentiment} customer feedback word cloud`}
           >
 
             {layout.map(item => (
@@ -272,11 +305,13 @@ export default function FeedbackWordCloud({ data }) {
 
       )}
 
-      <p className="wordcloud-note">
-        Larger words represent higher frequencies.
-        Word colors are decorative and do not
-        indicate sentiment classifications.
-      </p>
+        <p className="wordcloud-note">
+        Larger words represent higher frequencies
+        within this sentiment category.
+        Colors identify the review category,
+        not the sentiment of individual words.
+        Business and product names are excluded.
+        </p>
 
       {showFrequency && (
 

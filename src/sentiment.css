@@ -458,3 +458,148 @@
         min-width: 550px;
     }
 }
+
+
+/* =========================================
+   SENTIMENT-SPECIFIC WORD CLOUDS
+   ========================================= */
+
+.sentiment-wordclouds {
+    margin: 24px 0;
+    min-width: 0;
+}
+
+.sentiment-wordclouds-heading {
+    margin-bottom: 20px;
+}
+
+.sentiment-wordclouds-heading h2 {
+    margin: 0 0 8px;
+    color: #681923;
+    font-size: 24px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.sentiment-wordclouds-heading p {
+    margin: 0;
+    color: #786b61;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Word cloud layout */
+
+.sentiment-wordcloud-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+}
+
+.sentiment-wordcloud-grid > .feedback-wordcloud {
+    margin: 0;
+    border-top: 4px solid var(--cloud-accent);
+}
+
+/* Positive sentiment */
+
+.wordcloud-positive {
+    --cloud-accent: #166534;
+    --cloud-background: #f0f7ed;
+    --cloud-border: #c3dbc0;
+    --cloud-hover: #14532d;
+}
+
+/* Neutral sentiment */
+
+.wordcloud-neutral {
+    --cloud-accent: #854d0e;
+    --cloud-background: #fff8e8;
+    --cloud-border: #e5d3ac;
+    --cloud-hover: #713f12;
+}
+
+/* Negative sentiment */
+
+.wordcloud-negative {
+    --cloud-accent: #b91c1c;
+    --cloud-background: #fff1f1;
+    --cloud-border: #e8c0c0;
+    --cloud-hover: #991b1b;
+}
+
+/* Sentiment-specific headings */
+
+.sentiment-wordcloud-grid .wordcloud-header h2,
+.sentiment-wordcloud-grid .wordcloud-statistics strong,
+.sentiment-wordcloud-grid .wordcloud-selected strong,
+.sentiment-wordcloud-grid .wordcloud-frequency h3,
+.sentiment-wordcloud-grid .wordcloud-formula strong {
+    color: var(--cloud-accent);
+}
+
+/* Sentiment-specific backgrounds */
+
+.sentiment-wordcloud-grid .wordcloud-statistics > div,
+.sentiment-wordcloud-grid .wordcloud-selected,
+.sentiment-wordcloud-grid .wordcloud-formula,
+.sentiment-wordcloud-grid .wordcloud-empty {
+    background: var(--cloud-background);
+    border-color: var(--cloud-border);
+}
+
+/* Frequency buttons */
+
+.sentiment-wordcloud-grid .wordcloud-toggle {
+    background: var(--cloud-accent);
+    border-color: var(--cloud-accent);
+    color: #ffffff;
+}
+
+.sentiment-wordcloud-grid .wordcloud-toggle:hover {
+    background: var(--cloud-hover);
+}
+
+/* Visualization */
+
+.sentiment-wordcloud-grid .wordcloud-visual {
+    background: #ffffff;
+    border-color: var(--cloud-border);
+}
+
+/* Frequency computation tables */
+
+.sentiment-wordcloud-grid .wordcloud-frequency th {
+    color: var(--cloud-accent);
+    background: var(--cloud-background);
+}
+
+.sentiment-wordcloud-grid .wordcloud-frequency tbody tr:nth-child(even),
+.sentiment-wordcloud-grid .wordcloud-frequency tbody tr:hover {
+    background: var(--cloud-background);
+}
+
+/* Empty categories */
+
+.sentiment-wordcloud-grid .wordcloud-empty {
+    padding: 48px 20px;
+    color: var(--cloud-accent);
+    font-weight: 500;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+
+    .sentiment-wordclouds-heading h2 {
+        font-size: 20px;
+    }
+
+    .sentiment-wordcloud-grid {
+        gap: 16px;
+    }
+
+    .sentiment-wordcloud-grid .wordcloud-empty {
+        padding: 32px 16px;
+    }
+}

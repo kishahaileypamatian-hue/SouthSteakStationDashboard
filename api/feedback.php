@@ -122,18 +122,44 @@ try {
         $totalRows = (int) $statement->fetchColumn();
 
 
-        // Word cloud using all matching customer reviews.
-        $wordCloudStatement = $connection->prepare(
-            'SELECT r.review_text' . $rowJoin .
-            ' ORDER BY r.review_date DESC, r.id DESC'
-        );
 
-        $wordCloudStatement->execute($rowArgs);
+// Word clouds grouped by sentiment classification.
+$wordCloudStatement = $connection->prepare(
+    'SELECT r.review_text, s.sentiment' . $join .
+    ' ORDER BY r.review_date DESC, r.id DESC'
+);
 
-        $wordCloud = feedbackWordCloud(
-            $wordCloudStatement->fetchAll(PDO::FETCH_COLUMN),
-            50
-        );
+$wordCloudStatement->execute($args);
+
+// Separate customer reviews by sentiment.
+$groupedReviews = [
+    'positive' => [],
+    'neutral' => [],
+    'negative' => []
+];
+
+foreach ($wordCloudStatement->fetchAll(PDO::FETCH_ASSOC) as $review) {
+
+    $sentiment = $review['sentiment'];
+
+    if (isset($groupedReviews[$sentiment])) {
+
+        $groupedReviews[$sentiment][] =
+            $review['review_text'];
+    }
+}
+
+// Compute word frequencies independently for each sentiment.
+$wordClouds = [];
+
+foreach ($groupedReviews as $sentiment => $reviews) {
+
+    $wordClouds[$sentiment] = feedbackWordCloud(
+        $reviews,
+        50
+    );
+}
+
 
 
         $pages = max(1,(int) ceil($totalRows / 20));
@@ -162,7 +188,7 @@ try {
             }, $products),
             'summary' => $summary,
             'historicalSentiment' => $historicalSentiment,
-            'wordCloud' => $wordCloud,
+            'wordClouds' => $wordClouds,
             'availableRange' => $available,
             'rows' => $rows,
             'page' => $page,
