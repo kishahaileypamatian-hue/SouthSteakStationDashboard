@@ -41,7 +41,8 @@ function forecastRunPython(
     array $values,
     int $horizon,
     ?int $trainingWindowDays = null,
-    int $seasonalPeriods = 7
+    int $seasonalPeriods = 7,
+    ?array &$trace = null
 ): array {
     $python = forecastPythonExecutable();
     $script = dirname(__DIR__) . '/python/forecast.py';
@@ -73,7 +74,8 @@ function forecastRunPython(
         'values' => $values,
         'horizon' => $horizon,
         'training_window_days' => $trainingWindowDays,
-        'seasonal_periods' => $seasonalPeriods
+        'seasonal_periods' => $seasonalPeriods,
+        'include_trace' => $trace !== null
     ];
 
     fwrite($pipes[0], json_encode($input, JSON_THROW_ON_ERROR));
@@ -120,6 +122,12 @@ function forecastRunPython(
         }
     }
 
+    if ($trace !== null) {
+        if (!isset($response['result']['computation'])) {
+            throw new RuntimeException('Python computation trace is missing.');
+        }
+        $trace = $response['result']['computation'];
+    }
     return array_map('floatval', $predictions);
 }
 
@@ -636,6 +644,7 @@ function forecastFitIntermittent(
     if (empty($positiveValues)) {
         return [
             'forecast' => 0.0,
+            'zero_demand_shortcut' => true,
             'alpha' => $alpha,
             'beta' => $beta
         ];
@@ -655,6 +664,7 @@ function forecastFitIntermittent(
         $demandSize = (float) $trainingValues[$firstDemandIndex];
         $interval = (float) ($firstDemandIndex + 1);
         $periodsSinceDemand = 0;
+        $lastObservedInterval = null;
 
         foreach (
             array_slice($trainingValues, $firstDemandIndex + 1)
@@ -665,6 +675,7 @@ function forecastFitIntermittent(
             if ($value > 0) {
                 $demandSize += $alpha * ($value - $demandSize);
 
+                $lastObservedInterval = $periodsSinceDemand;
                 $interval += $alpha * (
                     $periodsSinceDemand - $interval
                 );
@@ -683,6 +694,10 @@ function forecastFitIntermittent(
 
         return [
             'forecast' => max(0.0, $forecast),
+            'z' => $demandSize,
+            'p' => $interval,
+            'days_since_last_demand' => $periodsSinceDemand,
+            'last_observed_q' => $lastObservedInterval,
             'alpha' => $alpha,
             'beta' => $beta
         ];
@@ -719,6 +734,8 @@ function forecastFitIntermittent(
 
         return [
             'forecast' => max(0.0, $probability * $demandSize),
+            'p' => $probability,
+            'z' => $demandSize,
             'alpha' => $alpha,
             'beta' => $beta
         ];
@@ -789,7 +806,8 @@ function forecastPredict(
     int $end,
     array $futureDates,
     ?array $fit = null,
-    ?int $trainingWindowDays = null
+    ?int $trainingWindowDays = null,
+    ?array &$trace = null
 ): array {
     $history = array_slice($values, 0, $end);
     $predictions = [];
@@ -801,11 +819,14 @@ function forecastPredict(
             -($trainingWindowDays ?? 28)
         );
 
-        return array_fill(
-            0,
-            count($futureDates),
-            array_sum($recent) / count($recent)
-        );
+        $mean = array_sum($recent) / count($recent);
+        if ($trace !== null) {
+            $trace = ['formula' => 'y_hat = R / n',
+                'symbols' => ['y_hat'=>'predicted daily kg','R'=>'sum of training sales (kg)','n'=>'number of training days'],
+                'fitted_parameters' => ['R'=>array_sum($recent),'n'=>count($recent),'mean'=>$mean],
+                'daily' => array_fill(0, count($futureDates), ['substitution'=>array_sum($recent).' / '.count($recent),'raw_prediction'=>$mean])];
+        }
+        return array_fill(0, count($futureDates), $mean);
     }
 
     // Trend-adjusted annual seasonal forecasting
@@ -837,6 +858,11 @@ function forecastPredict(
             $history
         );
 
+        if ($trace !== null) {
+            $trace = ['formula'=>'y_hat(t) = max(0, k * A_t); fallback R/n',
+                'symbols'=>['y_hat'=>'forecast kg','t'=>'forecast date','k'=>'R/P scaling factor','R'=>'recent total kg','P'=>'total kg in window shifted 365 days back','A_t'=>'same calendar date previous year sales kg','n'=>'window days'],
+                'fitted_parameters'=>['R'=>array_sum($recent),'P'=>$priorTotal,'k'=>$factor,'n'=>count($recent),'fallback_mean'=>array_sum($recent)/count($recent)],'daily'=>[]];
+        }
         foreach ($futureDates as $date) {
             $previous = forecastDate($date)
                 ->modify('-1 year')
@@ -846,6 +872,13 @@ function forecastPredict(
                 $factor !== null && isset($lookup[$previous])
                 ? max(0.0, $lookup[$previous] * $factor)
                 : array_sum($recent) / count($recent);
+            if ($trace !== null) {
+                $useAnnual = $factor !== null && isset($lookup[$previous]);
+                $trace['daily'][] = ['reference_date'=>$previous,'A_t'=>$lookup[$previous] ?? null,
+                    'fallback'=>!$useAnnual,
+                    'substitution'=>$useAnnual ? $factor.' * '.$lookup[$previous] : array_sum($recent).' / '.count($recent),
+                    'raw_prediction'=>end($predictions)];
+            }
         }
 
         return $predictions;
@@ -862,7 +895,8 @@ function forecastPredict(
             $trainingValues,
             count($futureDates),
             $trainingWindowDays,
-            $seasonalPeriods
+            $seasonalPeriods,
+            $trace
         );
     }
 
@@ -886,20 +920,35 @@ function forecastPredict(
             );
         }
 
-        return array_fill(
-            0,
-            count($futureDates),
-            $prediction
-        );
+        if ($trace !== null) {
+            $zero = $fit['zero_demand_shortcut'] ?? false;
+            $formula = $model === 'tsb' ? 'y_hat = p*z' : ($model === 'sba' ? 'y_hat = (1-alpha/2)*z/p' : 'y_hat = z/p');
+            $sub = $zero ? '0 (all training observations zero)' : ($model === 'tsb' ? $fit['p'].' * '.$fit['z'] : ($model === 'sba' ? '(1 - '.$fit['alpha'].' / 2) * ' : '').$fit['z'].' / '.$fit['p']);
+            $trace = ['formula'=>$formula,'symbols'=>['y_hat'=>'predicted daily kg','z'=>'smoothed positive demand size kg','p'=>$model==='tsb'?'smoothed demand occurrence probability':'smoothed interval between demand events (days)','q_t'=>'observed interval in Croston/SBA (days)','alpha'=>'fixed size/interval smoothing','beta'=>'fixed occurrence smoothing (TSB)'],
+                'fitted_parameters'=>array_intersect_key($fit,array_flip(['z','p','zero_demand_shortcut','days_since_last_demand','last_observed_q'])),
+                'fixed_parameters'=>['alpha'=>$fit['alpha'],'beta'=>$model==='tsb'?$fit['beta']:null,'sba_correction'=>$model==='sba'?1-$fit['alpha']/2:null],
+                'daily'=>array_fill(0,count($futureDates),['substitution'=>$sub,'raw_prediction'=>$prediction])];
+        }
+        return array_fill(0, count($futureDates), $prediction);
     }
 
 
 
+    if ($trace !== null) {
+        $trace = $model === 'seasonal_naive_7' ? ['formula'=>'y_hat(t) = y(t-7)', 'symbols'=>['y_hat'=>'forecast kg','t'=>'forecast date','y(t-7)'=>'observed or previously forecast quantity 7 days earlier'], 'fixed_parameters'=>['m'=>7], 'daily'=>[]] :
+            ['formula'=>'y_hat(t) = max(0, beta_0 + sum(beta_j * (x_j-mu_j)/sigma_j))',
+            'symbols'=>['y_hat'=>'forecast kg','t'=>'forecast date','j'=>'feature index 1..19','beta_0'=>'intercept','beta_j'=>'fitted coefficient','x_j'=>'raw feature value','mu_j'=>'training feature mean','sigma_j'=>'training feature scale','x_standardized'=>'(x_j-mu_j)/sigma_j','lambda'=>'ridge penalty per observation'],
+            'fitted_parameters'=>$fit, 'feature_names'=>forecastFeatureNames(), 'fixed_parameters'=>['lambda'=>0.10], 'daily'=>[]];
+    }
     foreach ($futureDates as $offset => $date) {
         $index = $end + $offset;
 
         if ($model === 'seasonal_naive_7') {
             $predicted = $history[$index - 7];
+            if ($trace !== null) {
+                $ref = $index - 7;
+                $trace['daily'][] = ['reference_date'=>$ref < $end ? $dates[$ref] : $futureDates[$ref-$end], 'reference_type'=>$ref < $end ? 'observed' : 'recursive forecast', 'substitution'=>(string)$predicted,'raw_prediction'=>$predicted];
+            }
         } elseif ($model === 'linear_regression') {
             $features = forecastFeatures(
                 forecastDate($date),
@@ -908,6 +957,7 @@ function forecastPredict(
             );
 
             $predicted = 0.0;
+            $terms = [];
 
             foreach ($features as $j => $value) {
                 if ($j === 0) {
@@ -916,6 +966,13 @@ function forecastPredict(
                     $predicted += $fit['coefficients'][$j] *
                         (($value - $fit['means'][$j]) / $fit['scales'][$j]);
                 }
+                if ($trace !== null) {
+                    $standard = $j === 0 ? $value : (($value-$fit['means'][$j])/$fit['scales'][$j]);
+                    $terms[] = ['j'=>$j,'feature'=>$trace['feature_names'][$j],'beta'=>$fit['coefficients'][$j], 'x'=>$value,'mu'=>$fit['means'][$j],'sigma'=>$fit['scales'][$j],'x_standardized'=>$standard,'contribution'=>$fit['coefficients'][$j]*$standard];
+                }
+            }
+            if ($trace !== null) {
+                $trace['daily'][] = ['terms'=>$terms,'substitution'=>implode(' + ',array_map(function($term){return '('.$term['beta'].' * '.$term['x_standardized'].')';},$terms)), 'raw_prediction'=>$predicted];
             }
         } else {
             throw new RuntimeException('Unsupported forecasting model.');
@@ -1254,9 +1311,9 @@ function forecastEvaluatePeriods(
 }
 
 
-function forecastSelectModel(array $candidates): string
+function forecastSelectModel(array $candidates, bool $requireBaseline = true): string
 {
-    if (!isset($candidates['seasonal_naive_7']['selection'])) {
+    if ($requireBaseline && !isset($candidates['seasonal_naive_7']['selection'])) {
         throw new RuntimeException(
             'Seasonal Naive validation results are missing.'
         );
@@ -1656,24 +1713,63 @@ function buildSteakForecast(array $series): array
             ->format('Y-m-d');
     }
 
-    // Refit the winning model using its selected training window.
-    $fit = forecastTrain(
-        $winnerModel,
-        $dates,
-        $values,
-        $n,
-        $winnerWindow
-    );
-
-    $predictions = forecastPredict(
-        $winnerModel,
-        $dates,
-        $values,
-        $n,
-        $futureDates,
-        $fit,
-        $winnerWindow
-    );
+    // Refit the best eligible window within every model family. The winning
+    // model's very same predictions and fit feed the dashboard, not a second fit.
+    $families = [];
+    foreach ($candidates as $name => $candidate) {
+        $families[$candidate['model']][$name] = $candidate;
+    }
+    $computations = [];
+    foreach ($families as $model => $group) {
+        $name = forecastSelectModel($group, false);
+        $window = $group[$name]['training_window_days'];
+        $modelFit = forecastTrain($model, $dates, $values, $n, $window);
+        $trace = [];
+        $modelPredictions = forecastPredict($model, $dates, $values, $n, $futureDates, $modelFit, $window, $trace);
+        if (count($trace['daily'] ?? []) !== count($futureDates)) {
+            throw new RuntimeException('Incomplete final computation trace for '.$model);
+        }
+        foreach ($futureDates as $i => $date) {
+            $trace['daily'][$i]['day'] = $i + 1;
+            $trace['daily'][$i]['date'] = $date;
+            $trace['daily'][$i]['prediction_kg'] = (float)$modelPredictions[$i];
+            $trace['daily'][$i]['saved_quantity_kg'] = round((float)$modelPredictions[$i], 3);
+        }
+        $startIndex = max(0, $n - ($window ?? $n));
+        if ($model === 'seasonal_naive_7') $startIndex = max(0, $n-7);
+        if ($model === 'annual_scaled') $startIndex = max(0, $n-365-$window);
+        // Printable equation with numerical fitted parameters (daily inputs vary).
+        $fp = $trace['fitted_parameters'] ?? [];
+        if ($model === 'linear_regression') {
+            $parts = [(string)$fp['coefficients'][0]];
+            for ($j=1; $j<count($fp['coefficients']); $j++) {
+                $parts[] = '(' . $fp['coefficients'][$j] . ' * x_standardized_' . $j . ')';
+            }
+            $trace['fitted_equation'] = 'y_hat(t) = max(0, '.implode(' + ', $parts).')';
+        } elseif ($model === 'annual_scaled') {
+            $trace['fitted_equation'] = $fp['k'] === null ? 'y_hat(t) = '.$fp['fallback_mean'] : 'y_hat(t) = max(0, '.$fp['k'].' * A_t); missing A_t fallback = '.$fp['fallback_mean'];
+        } elseif (in_array($model, ['holt_winters_7','holt_winters_365'], true) && isset($fp['L'])) {
+            $trace['fitted_equation'] = 'y_hat(t+h) = max(0, '.$fp['L'].' + h * '.$fp['B'].' + S_h)';
+        } elseif ($model === 'seasonal_naive_7') {
+            $trace['fitted_equation'] = $trace['formula'];
+        } else {
+            $trace['fitted_equation'] = 'y_hat = '.($trace['daily'][0]['substitution'] ?? '0');
+        }
+        $trace['candidate'] = $name;
+        $trace['selected_for_dashboard'] = $name === $winner;
+        $trace['training_window_days'] = $window;
+        $trace['training_start'] = $dates[$startIndex];
+        $trace['training_end'] = $dates[$n-1];
+        $trace['validation_horizon_wape_percent'] = $group[$name]['selection']['horizon_wape_percent'];
+        $trace['validation_mae'] = $group[$name]['selection']['mae'];
+        $trace['total_prediction_kg'] = array_sum($modelPredictions);
+        $trace['total_rounded_prediction_kg'] = array_sum(array_column($trace['daily'],'saved_quantity_kg'));
+        $computations[$model] = $trace;
+        if ($name === $winner) {
+            $fit = $modelFit;
+            $predictions = $modelPredictions;
+        }
+    }
 
     $forecast = [];
 
@@ -1717,6 +1813,8 @@ function buildSteakForecast(array $series): array
             'candidates' => $candidates,
             'feature_names' => forecastFeatureNames(),
             'regression_fit' => $fit,
+            'computation_trace_version' => 1,
+            'final_model_computations' => $computations,
             'regression_policy' =>
                 'ridge-regularized multiple linear regression; fixed penalty 0.10 per observation; at least 730 days; recursive nonnegative forecasts',
             'holt_winters_policy' =>

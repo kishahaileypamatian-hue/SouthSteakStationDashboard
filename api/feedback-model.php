@@ -397,3 +397,191 @@ function parseFeedbackGrid(array $sheets, string $today, int $hub): array
     if (!$rows) throw new RuntimeException('No feedback entries were found.');
     return ['rows' => $rows,'blankRowsSkipped' => $blanks];
 }
+
+
+
+/* =========================================
+   WORD CLOUD - TEXT FREQUENCY ANALYSIS
+   ========================================= */
+
+function feedbackWordCloud(iterable $reviews, int $limit = 50): array
+{
+    // English and Filipino stop words.
+    $stopWords = array_fill_keys([
+        'a', 'an', 'the', 'and', 'or', 'but',
+        'is', 'are', 'was', 'were', 'be', 'been',
+        'it', 'its', 'this', 'that', 'these', 'those',
+        'to', 'of', 'in', 'on', 'at', 'for', 'from',
+        'with', 'as', 'by', 'about', 'into',
+        'i', 'me', 'my', 'we', 'our', 'you', 'your',
+        'he', 'she', 'they', 'their', 'them',
+        'have', 'has', 'had', 'do', 'does', 'did',
+        'will', 'would', 'can', 'could', 'should',
+        'very', 'really', 'just', 'actually',
+        'so', 'too', 'also', 'much', 'more',
+        'some', 'all', 'there', 'here',
+        'ang', 'ng', 'mga', 'sa', 'na', 'ay',
+        'at', 'po', 'opo', 'ko', 'ako', 'mo',
+        'ka', 'kami', 'tayo', 'sila', 'siya',
+        'niya', 'nila', 'namin', 'natin',
+        'inyong', 'yung', 'ito', 'iyan',
+        'din', 'rin', 'daw', 'raw', 'naman',
+        'lang', 'talaga', 'kasi', 'pero',
+        'http', 'https', 'www', 'com',
+
+// Additional English stop words
+'how', 'since', 'first', 'found',
+'when', 'where', 'what', 'which',
+'who', 'whom', 'whose', 'then',
+'than', 'because', 'while', 'until',
+'after', 'before', 'being', 'having',
+'other', 'another', 'such', 'each',
+'every', 'any', 'both', 'same',
+'through', 'during', 'between',
+'only', 'even',
+
+// Additional Filipino stop words
+'para', 'nag', 'dito', 'doon',
+'dito', 'diyan', 'kung', 'kapag',
+'pag', 'nang', 'noong', 'nung',
+'yon', 'yun', 'yan', 'ganito',
+'ganyan', 'ganun', 'ganon',
+'bakit', 'paano', 'ano', 'saan',
+'sino', 'alin', 'kaya', 'dahil',
+'meron', 'mayroon'
+    ], true);
+
+    // Normalize selected word variations.
+    $lemma = [
+        'steaks' => 'steak',
+        'orders' => 'order',
+        'ordered' => 'order',
+        'ordering' => 'order',
+        'customers' => 'customer',
+        'deliveries' => 'delivery',
+        'delivered' => 'delivery',
+        'prices' => 'price',
+        'products' => 'product',
+        'packs' => 'pack',
+        'cubes' => 'cube',
+        'recommended' => 'recommend',
+        'recommending' => 'recommend',
+        'tasted' => 'taste',
+        'tastes' => 'taste',
+        'accomodating' => 'accommodating',
+        'rib-eye' => 'ribeye',
+        'nagustohan' => 'nagustuhan',
+
+// Filipino word variations
+'lambot' => 'malambot',
+'sarap' => 'masarap',
+
+// English word variations
+'thank' => 'thanks',
+'thanked' => 'thanks',
+'recommends' => 'recommend',
+'recommendations' => 'recommendation',
+'services' => 'service',
+'transactions' => 'transaction',
+'sellers' => 'seller'
+    ];
+
+    $frequency = [];
+    $reviewCount = 0;
+    $tokenCount = 0;
+
+    foreach ($reviews as $review) {
+
+        $reviewCount++;
+
+        // Step 1: Normalize the review text.
+        $text = feedbackNormalize((string) $review);
+
+        // Remove URLs.
+        $text = preg_replace(
+            '~(?:https?://|www\.)\S+~iu',
+            ' ',
+            $text
+        );
+
+        // Normalize product name variations.
+        $text = preg_replace(
+            '/\brib[\s-]+eye\b/iu',
+            'ribeye',
+            $text
+        );
+
+        // Step 2: Tokenization.
+        preg_match_all(
+            "/[\p{L}]+(?:'[\p{L}]+)?/u",
+            $text,
+            $matches
+        );
+
+        foreach ($matches[0] as $word) {
+
+            // Step 3: Remove stop words.
+            if (isset($stopWords[$word])) {
+                continue;
+            }
+
+            // Ignore very short words.
+            if (mb_strlen($word, 'UTF-8') < 3) {
+                continue;
+            }
+
+            // Step 4: Normalize word variations.
+            $word = $lemma[$word] ?? $word;
+
+            // Step 5: Count word occurrences.
+            $frequency[$word] =
+                ($frequency[$word] ?? 0) + 1;
+
+            $tokenCount++;
+        }
+    }
+
+    // Rank words from most to least frequent.
+    arsort($frequency, SORT_NUMERIC);
+
+    $uniqueWordCount = count($frequency);
+
+    $frequency = array_slice(
+        $frequency,
+        0,
+        max(1, min(100, $limit)),
+        true
+    );
+
+    $maximumFrequency = empty($frequency)
+        ? 0
+        : max($frequency);
+
+    $words = [];
+
+    foreach ($frequency as $word => $count) {
+
+        // Step 6: Compute font size from word frequency.
+        // Formula adapted from the teacher's example:
+        // S(w) = 9 + 46 * f(w) / f_max
+
+        $fontSize = $maximumFrequency > 0
+            ? 9 + 46 * ($count / $maximumFrequency)
+            : 9;
+
+        $words[] = [
+            'word' => $word,
+            'count' => $count,
+            'fontSize' => round($fontSize, 2)
+        ];
+    }
+
+    return [
+        'reviewCount' => $reviewCount,
+        'tokenCount' => $tokenCount,
+        'uniqueWordCount' => $uniqueWordCount,
+        'maximumFrequency' => $maximumFrequency,
+        'words' => $words
+    ];
+}
+

@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   loadImportSettings,
   uploadSales,
   loadProductPrices,
   saveProductPrice
 } from './data/importData';
+import SectionNavigation from './SectionNavigation';
 import './import.css';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -13,7 +14,6 @@ const number = value => Number(value).toLocaleString('en-PH', { maximumFractionD
 const money = value => Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
 
 export default function ImportDataPage() {
-  const { onLogout } = useOutletContext();
   const [settings, setSettings] = useState(null);
   const [product, setProduct] = useState('ribeye');
   const [importType, setImportType] = useState('new');
@@ -164,13 +164,31 @@ export default function ImportDataPage() {
     }
   }
 
+  const importSections = useMemo(() => [
+    { id: 'sales-import-form', label: 'Sales Import' },
+    { id: 'required-file-format', label: 'Required File Format' },
+    ...(preview ? [{ id: 'import-preview', label: 'Import Preview' }] : []),
+    ...(result ? [{ id: 'import-results', label: 'Import Results' }] : [])
+  ], [preview, result]);
+
 
   return <section className="sales-import">
-    <header className="import-heading"><div><h1>Import Data</h1><p>Daily steak sales · Sucat hub</p></div><button type="button" disabled={!!busy} onClick={onLogout}>Logout</button></header>
+    <header className="import-heading"><div><h1>Import Data</h1><p>Daily steak sales · Sucat hub</p></div>
+    </header>
+    {settings && (
+  <SectionNavigation sections={importSections}/>
+)}
     {error && <div className="import-error" role="alert"><p>{error.message}</p>{error.details?.length > 0 && <ul>{error.details.map((detail, index) => <li key={index}>{typeof detail === 'string' ? detail : JSON.stringify(detail)}</li>)}</ul>}{!settings && <button type="button" onClick={() => setRetry(value => value + 1)}>Retry</button>}</div>}
     {!settings && !error && <p role="status">Loading import settings…</p>}
     {settings && <>
-      <form onSubmit={event => { event.preventDefault(); submit('preview'); }}>
+      <form
+  id="sales-import-form"
+  className="quick-link-section"
+  onSubmit={event => {
+    event.preventDefault();
+    submit('preview');
+  }}
+>
         <fieldset disabled={!!busy} className="import-controls"><legend>Sales file</legend>
         <div>
   <span className="import-label">1. Import Type</span>
@@ -240,10 +258,18 @@ export default function ImportDataPage() {
 </div>
         </fieldset>
       </form>
-      <details className="import-format" open><summary>Required file format</summary><p>Use one year block per year with all 12 month rows, stacked vertically in the same worksheet.</p><div className="import-scroll"><table><thead><tr><th>Column A</th><th>Columns B–AF</th><th>Columns AG–AH</th></tr></thead><tbody><tr><td>Year, e.g. 2025</td><td>Day headers: 1, 2, …, 31</td><td>Optional VOLUME and VALUE</td></tr><tr><td>January through December</td><td>Daily quantity in kilograms</td><td>Totals are recalculated</td></tr></tbody></table></div><p>{importType === 'correction'
+      <details
+  id="required-file-format"
+  className="import-format quick-link-section"
+  open
+><summary>Required file format</summary><p>Use one year block per year with all 12 month rows, stacked vertically in the same worksheet.</p><div className="import-scroll"><table><thead><tr><th>Column A</th><th>Columns B–AF</th><th>Columns AG–AH</th></tr></thead><tbody><tr><td>Year, e.g. 2025</td><td>Day headers: 1, 2, …, 31</td><td>Optional VOLUME and VALUE</td></tr><tr><td>January through December</td><td>Daily quantity in kilograms</td><td>Totals are recalculated</td></tr></tbody></table></div><p>{importType === 'correction'
   ? 'Blank daily cells are skipped. Enter an explicit zero to correct a recorded quantity to zero.'
   : 'Blank daily cells mean zero sales. Blank cells for future dates are skipped.'} Only years from 2021 through {settings.currentYear}{' '}<em className="current-year-note">(current present year)</em> are accepted.</p><p>For a workbook containing both products, include “Ribeye” or “Wagyu” in each worksheet name. The chosen product determines which worksheet is read. CSV files contain one product.</p></details>
-      {preview && <section className="import-preview" aria-label="Import preview"><h2>
+      {preview && <section
+  id="import-preview"
+  className="import-preview quick-link-section"
+  aria-label="Import preview"
+><h2>
   {importType === 'correction'
     ? 'Review before correcting sales'
     : 'Review before importing'}
@@ -504,7 +530,11 @@ export default function ImportDataPage() {
       : 'Confirm Import'}
 </button>
       </section>}
-      {result && <div className="import-success" role="status"><h2>{result.alreadyImported ? 'Already imported' : 'Import complete'}</h2><p>{result.message}</p>{result.summary && <p>{number(result.summary.newRecords)} records added · {number(result.summary.newQuantityKg)} kg · {money(result.summary.newRevenuePhp)}</p>}<Link to="/dashboard">View Sales Report</Link></div>}
+      {result && <div
+  id="import-results"
+  className="import-success quick-link-section"
+  role="status"
+><h2>{result.alreadyImported ? 'Already imported' : 'Import complete'}</h2><p>{result.message}</p>{result.summary && <p>{number(result.summary.newRecords)} records added · {number(result.summary.newQuantityKg)} kg · {money(result.summary.newRevenuePhp)}</p>}<Link to="/dashboard">View Sales Report</Link></div>}
     </>}
 
     {showPriceModal && (

@@ -94,7 +94,8 @@ try {
         'reactivate',
         'promote',
         'demote',
-        'reset-link'
+        'reset-link',
+        'delete'
     ];
 
     if (!in_array($action, $allowedActions, true)) {
@@ -188,6 +189,7 @@ if ($action === 'demote' && $target['role'] !== 'owner') {
 $requiresPassword =
     $action === 'promote' ||
     $action === 'demote' ||
+    $action === 'delete' ||
     $target['role'] === 'owner';
 
 if ($requiresPassword) {
@@ -228,6 +230,136 @@ if ($requiresPassword) {
         $_SESSION['promotion_lock_until']
     );
 }
+
+
+/* =========================================
+   PERMANENT ACCOUNT DELETION
+   ========================================= */
+
+if ($action === 'delete') {
+
+    // Only disabled staff accounts may be deleted.
+    if (
+        $target['role'] !== 'staff' ||
+        $target['status'] !== 'disabled'
+    ) {
+        $connection->rollBack();
+
+        respond([
+            'message' =>
+                'Only disabled staff accounts can be permanently deleted.'
+        ], 422);
+    }
+
+    // Check all business records associated with the user.
+    $dependencies = [
+        'import_batches' =>
+            'imported_by',
+
+        'import_issues' =>
+            'resolved_by',
+
+        'inventory_movements' =>
+            'recorded_by',
+
+        'inventory_snapshots' =>
+            'recorded_by',
+
+        'replenishment_recommendations' =>
+            'reviewed_by',
+
+        'sentiment_details' =>
+            'reviewed_by'
+    ];
+
+    $linkedRecords = [];
+
+    foreach ($dependencies as $table => $column) {
+
+        $statement = $connection->prepare(
+            "SELECT COUNT(*)
+             FROM `{$table}`
+             WHERE `{$column}` = ?"
+        );
+
+        $statement->execute([$targetId]);
+
+        $count = (int) $statement->fetchColumn();
+
+        if ($count > 0) {
+            $linkedRecords[$table] = $count;
+        }
+    }
+
+    // Preserve historical business records and audit history.
+    if (!empty($linkedRecords)) {
+
+        $connection->rollBack();
+
+        respond([
+            'message' =>
+                'This account cannot be permanently deleted because it is associated with business records. Keep the account disabled to preserve its audit history.',
+
+            'linkedRecords' => $linkedRecords
+
+        ], 409);
+    }
+
+    try {
+
+        // Remove password reset tokens belonging to the account.
+        $statement = $connection->prepare(
+            'DELETE FROM password_reset_tokens
+             WHERE user_id = ?'
+        );
+
+        $statement->execute([$targetId]);
+
+        // Permanently delete the disabled staff account.
+        $statement = $connection->prepare(
+            "DELETE FROM users
+             WHERE id = ?
+             AND role = 'staff'
+             AND status = 'disabled'"
+        );
+
+        $statement->execute([$targetId]);
+
+        if ($statement->rowCount() !== 1) {
+
+            $connection->rollBack();
+
+            respond([
+                'message' =>
+                    'The account status has changed. Refresh and try again.'
+            ], 409);
+        }
+
+        $connection->commit();
+
+    } catch (PDOException $failure) {
+
+        if ($connection->inTransaction()) {
+            $connection->rollBack();
+        }
+
+        if ((string) $failure->getCode() === '23000') {
+
+            respond([
+                'message' =>
+                    'The account has related database records and cannot be permanently deleted.'
+            ], 409);
+        }
+
+        throw $failure;
+    }
+
+    respond([
+        'message' =>
+            'Account permanently deleted successfully.'
+    ]);
+}
+
 
 // Change account role.
 if (in_array($action, ['promote', 'demote'], true)) {

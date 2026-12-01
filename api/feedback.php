@@ -120,6 +120,22 @@ try {
         $statement = $connection->prepare('SELECT COUNT(*)' . $rowJoin);
         $statement->execute($rowArgs);
         $totalRows = (int) $statement->fetchColumn();
+
+
+        // Word cloud using all matching customer reviews.
+        $wordCloudStatement = $connection->prepare(
+            'SELECT r.review_text' . $rowJoin .
+            ' ORDER BY r.review_date DESC, r.id DESC'
+        );
+
+        $wordCloudStatement->execute($rowArgs);
+
+        $wordCloud = feedbackWordCloud(
+            $wordCloudStatement->fetchAll(PDO::FETCH_COLUMN),
+            50
+        );
+
+
         $pages = max(1,(int) ceil($totalRows / 20));
         $page = min((int) $page,$pages);
         $statement = $connection->prepare('SELECT r.id,r.review_date,r.customer_name,r.keywords,r.review_text,r.source_platform,s.id result_id,s.sentiment,s.score,s.model_name,s.model_version,COALESCE(d.needs_review,1) needs_review,d.evidence_json,d.review_note' . $rowJoin . ' ORDER BY r.review_date DESC,r.id DESC LIMIT 20 OFFSET ' . (($page - 1) * 20));
@@ -146,6 +162,7 @@ try {
             }, $products),
             'summary' => $summary,
             'historicalSentiment' => $historicalSentiment,
+            'wordCloud' => $wordCloud,
             'availableRange' => $available,
             'rows' => $rows,
             'page' => $page,

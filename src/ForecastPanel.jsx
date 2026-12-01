@@ -1,3 +1,4 @@
+import ForecastComputations from './ForecastComputations';
 import { useEffect, useState, useRef } from 'react';
 import { generateForecasts, loadForecasts } from './data/forecastData';
 import './forecast.css';
@@ -116,6 +117,7 @@ function ModelComparison({ run, latestSaleDate }) {
   ['evaluation', 'Evaluation Results'],
   ['comparison', 'Model Comparison'],
   ['daily', 'Daily Expected Demand'],
+  ['computations', 'Model Computations'],
 ].map(([id, label]) => (
     <button
       key={id}
@@ -485,6 +487,13 @@ function ModelComparison({ run, latestSaleDate }) {
           </p>
   </>
 )}
+
+
+      {activeTab === 'computations' && (
+        <ForecastComputations run={run} />
+      )}
+
+      
           <div className="forecast-comparison-footer">
             <button
               type="button"

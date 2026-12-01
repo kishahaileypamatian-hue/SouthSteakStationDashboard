@@ -19,6 +19,5 @@ export default function ReportToolbar({ title, products, product, onProduct, ran
       }}><label>Start date<input type="date" value={draft.start} onChange={event => setDraft({ ...draft, start: event.target.value })}/></label><label>End date<input type="date" value={draft.end} onChange={event => setDraft({ ...draft, end: event.target.value })}/></label>{error && <p role="alert">{error}</p>}<button type="submit">Apply range</button></form>}
     </div>
     <button className="report-icon-button refresh-button" aria-label={refreshLabel} aria-busy={refreshing} disabled={refreshing} onClick={() => { setOpen(false); setError(''); onRefresh(); }}><Icon name="refresh"/></button>
-    <button className="report-logout" onClick={onLogout}>Logout</button>
   </div></header>;
 }

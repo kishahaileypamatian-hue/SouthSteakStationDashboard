@@ -1,0 +1,163 @@
+
+/* =========================================
+   REUSABLE QUICK PAGE NAVIGATION
+   ========================================= */
+
+.section-navigation {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    margin: 18px 0 24px;
+    padding: 10px 14px;
+
+    background: #fcf8e7;
+    border: 1px solid #dcc9ad;
+    border-radius: 8px;
+
+    box-shadow: 0 3px 10px rgba(48, 32, 29, 0.05);
+
+    font-family: 'DM Sans', Arial, sans-serif;
+}
+
+/* Quick Links label */
+
+.section-navigation-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    flex-shrink: 0;
+
+    padding-right: 16px;
+
+    border-right: 1px solid #dcc9ad;
+
+    color: #786b61;
+
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.section-navigation-label svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* Navigation links */
+
+.section-navigation-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    flex: 1;
+    min-width: 0;
+
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.section-navigation-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-height: 36px;
+    box-sizing: border-box;
+
+    padding: 8px 14px;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    color: #681923;
+    background: transparent;
+
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition:
+        background 0.18s ease,
+        color 0.18s ease;
+}
+
+.section-navigation-link:hover {
+    background: #f0e5d1;
+    border-color: #dcc9ad;
+}
+
+.section-navigation-link.is-active {
+    background: #681923;
+    border-color: #681923;
+    color: #ffffff;
+}
+
+.section-navigation-link:focus-visible {
+    outline: 2px solid #b58a38;
+    outline-offset: -2px;
+}
+
+/* Scroll destination spacing */
+
+.quick-link-section {
+    scroll-margin-top: 90px;
+    min-width: 0;
+}
+
+/* Mobile navigation */
+
+@media (max-width: 600px) {
+
+    .section-navigation {
+        top: 52px;
+
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 8px;
+
+        padding: 10px;
+
+        margin: 12px 0 18px;
+    }
+
+    .section-navigation-label {
+        border-right: none;
+        padding-right: 0;
+        font-size: 10px;
+    }
+
+    .section-navigation-link {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+
+    .quick-link-section {
+        scroll-margin-top: 150px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .section-navigation-link {
+        transition: none;
+    }
+}

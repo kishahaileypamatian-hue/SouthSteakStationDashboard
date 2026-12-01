@@ -649,3 +649,336 @@ tr.forecast-selected-model {
   background: #50121b !important;
   border-color: #50121b !important;
 }
+
+
+/* =========================================
+   COLLAPSIBLE SIDEBAR
+   ========================================= */
+
+.dashboard-frame {
+    grid-template-columns: 100px minmax(0, 1fr);
+    transition: grid-template-columns 0.25s ease;
+}
+
+.dashboard-frame.sidebar-expanded {
+    grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.dashboard-content {
+    min-width: 0;
+}
+
+.account-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    height: 100dvh;
+    box-sizing: border-box;
+    background: #080706;
+    color: #ffffff;
+    padding: 14px 8px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    font-family: 'DM Sans', Arial, sans-serif;
+    scrollbar-width: thin;
+}
+
+/* Sidebar toggle */
+
+.sidebar-top {
+    flex-shrink: 0;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #302c25;
+}
+
+.sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+    background: #242019;
+    color: #e8ca89;
+}
+
+.sidebar-toggle svg {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand {
+    display: none;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Navigation sections */
+
+.account-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.sidebar-section-label {
+    display: none;
+    margin: 0;
+    padding: 8px 12px 12px;
+    color: #a99f90;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* Navigation links */
+
+.account-sidebar .sidebar-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    height: 54px;
+    padding: 8px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+
+.account-sidebar .sidebar-link svg {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.account-sidebar .sidebar-link-label {
+    display: none;
+}
+
+.account-sidebar .sidebar-link:hover {
+    background: #242019;
+    color: #e8ca89;
+}
+
+.account-sidebar .sidebar-link.is-active {
+    background: #302719;
+    border-left: 3px solid #cba04c;
+    color: #f4d38c;
+}
+
+/* Account management at the bottom */
+
+.sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 14px;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.sidebar-account-nav {
+    border-top: 1px solid #302c25;
+    padding-top: 14px;
+}
+
+.account-sidebar .sidebar-logout {
+    color: #e9a5aa;
+}
+
+.account-sidebar .sidebar-logout:hover {
+    background: #35171b;
+    color: #ffffff;
+}
+
+/* Bottom logo and user information */
+
+.account-sidebar .sidebar-logo-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 65px;
+    padding: 12px 4px 0;
+    border: none;
+    border-top: 1px solid #302c25;
+    background: transparent;
+    color: #ffffff;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.account-sidebar .sidebar-logo-button .station-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.sidebar-user-info {
+    display: none;
+    min-width: 0;
+    text-align: left;
+}
+
+.sidebar-user-info strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar-user-info small {
+    display: block;
+    margin-top: 4px;
+    color: #b3a89a;
+    font-size: 11px;
+}
+
+/* =========================================
+   EXPANDED SIDEBAR
+   ========================================= */
+
+.account-sidebar.is-expanded {
+    padding: 16px 12px;
+}
+
+.account-sidebar.is-expanded .sidebar-toggle {
+    justify-content: flex-start;
+    padding: 8px 10px;
+}
+
+.account-sidebar.is-expanded .sidebar-brand,
+.account-sidebar.is-expanded .sidebar-section-label,
+.account-sidebar.is-expanded .sidebar-user-info {
+    display: block;
+}
+
+.account-sidebar.is-expanded .sidebar-link {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    height: 48px;
+    padding: 10px 12px;
+}
+
+.account-sidebar.is-expanded .sidebar-link-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+}
+
+.account-sidebar.is-expanded .sidebar-link svg {
+    width: 23px;
+    height: 23px;
+}
+
+.account-sidebar.is-expanded .sidebar-logo-button {
+    justify-content: flex-start;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+/* Keyboard accessibility */
+
+.account-sidebar button:focus-visible,
+.account-sidebar a:focus-visible {
+    outline: 2px solid #cba04c;
+    outline-offset: -2px;
+}
+
+/* =========================================
+   MOBILE SIDEBAR
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .dashboard-frame.sidebar-expanded,
+    .dashboard-frame.sidebar-collapsed {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .account-sidebar {
+        display: none;
+    }
+
+    .account-sidebar.is-open {
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        width: 100%;
+        height: auto;
+        max-height: calc(100dvh - 52px);
+    }
+
+    .account-sidebar .sidebar-top {
+        display: none;
+    }
+
+    .account-sidebar .sidebar-section-label,
+    .account-sidebar .sidebar-user-info {
+        display: block;
+    }
+
+    .account-sidebar .sidebar-link {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 14px;
+        height: 46px;
+        padding: 10px 12px;
+    }
+
+    .account-sidebar .sidebar-link-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+        text-align: left;
+    }
+
+    .account-sidebar .sidebar-logo-button {
+        justify-content: flex-start;
+        padding-left: 12px;
+    }
+
+    .sidebar-bottom {
+        padding-top: 16px;
+    }
+}

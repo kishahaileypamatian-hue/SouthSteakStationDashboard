@@ -163,3 +163,298 @@
     }
 }
 
+
+/* =========================================
+   CUSTOMER FEEDBACK WORD CLOUD
+   ========================================= */
+
+.feedback-wordcloud {
+    margin: 24px 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #dcc9ad;
+    border-radius: 12px;
+    color: #30201d;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+/* Header */
+
+.wordcloud-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.wordcloud-header h2 {
+    margin: 0 0 8px;
+    color: #681923;
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.wordcloud-header p {
+    margin: 0;
+    color: #786b61;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wordcloud-toggle {
+    padding: 11px 18px;
+    border: 1px solid #681923;
+    border-radius: 6px;
+    background: #681923;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.wordcloud-toggle:hover {
+    background: #50121b;
+}
+
+/* Summary statistics */
+
+.wordcloud-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.wordcloud-statistics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    background: #fcf8e7;
+    border: 1px solid #dcc9ad;
+    border-radius: 8px;
+}
+
+.wordcloud-statistics span {
+    color: #786b61;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.wordcloud-statistics strong {
+    color: #681923;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Word cloud visualization */
+
+.wordcloud-visual {
+    position: relative;
+    width: 100%;
+    background: #fffdf8;
+    border: 1px solid #e8ddcc;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.wordcloud-visual svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.wordcloud-word {
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.wordcloud-word:hover {
+    opacity: 0.7;
+}
+
+.wordcloud-word:focus-visible {
+    outline: 2px solid #a97739;
+    outline-offset: 4px;
+}
+
+.wordcloud-word[aria-pressed="true"] {
+    text-decoration: underline;
+}
+
+/* Selected word information */
+
+.wordcloud-selected {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    background: #fcf8e7;
+    border: 1px solid #dcc9ad;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.wordcloud-selected strong {
+    color: #681923;
+    font-size: 17px;
+}
+
+.wordcloud-selected span {
+    color: #64564b;
+}
+
+.wordcloud-selected button {
+    margin-left: auto;
+    padding: 7px 12px;
+    border: 1px solid #dcc9ad;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #681923;
+    cursor: pointer;
+}
+
+.wordcloud-note {
+    margin: 14px 0 0;
+    color: #786b61;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* Empty state */
+
+.wordcloud-empty {
+    padding: 60px 24px;
+    background: #fcf8e7;
+    border: 1px dashed #dcc9ad;
+    border-radius: 8px;
+    text-align: center;
+    color: #786b61;
+    font-size: 14px;
+}
+
+/* Word frequency computations */
+
+.wordcloud-frequency {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #dcc9ad;
+}
+
+.wordcloud-frequency h3 {
+    margin: 0 0 18px;
+    color: #681923;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.wordcloud-formula {
+    padding: 18px;
+    margin-bottom: 20px;
+    background: #fcf8e7;
+    border: 1px solid #dcc9ad;
+    border-radius: 8px;
+}
+
+.wordcloud-formula strong {
+    color: #681923;
+}
+
+.wordcloud-formula p {
+    margin: 10px 0 0;
+    line-height: 1.6;
+}
+
+.wordcloud-frequency .feedback-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #dcc9ad;
+    border-radius: 8px;
+}
+
+.wordcloud-frequency table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.wordcloud-frequency th {
+    padding: 14px 16px;
+    background: #f5ecdf;
+    color: #681923;
+    text-align: left;
+    white-space: nowrap;
+    font-weight: 700;
+}
+
+.wordcloud-frequency td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e8ddcc;
+    color: #30201d;
+    font-variant-numeric: tabular-nums;
+}
+
+.wordcloud-frequency tbody tr:nth-child(even) {
+    background: #fffaf0;
+}
+
+.wordcloud-frequency tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.wordcloud-frequency tbody tr:hover {
+    background: #f5ecdf;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+
+    .wordcloud-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .feedback-wordcloud {
+        padding: 16px;
+    }
+
+    .wordcloud-header h2 {
+        font-size: 17px;
+    }
+
+    .wordcloud-toggle {
+        width: 100%;
+    }
+
+    .wordcloud-statistics {
+        gap: 8px;
+    }
+
+    .wordcloud-statistics > div {
+        padding: 12px;
+    }
+
+    .wordcloud-statistics strong {
+        font-size: 22px;
+    }
+
+    .wordcloud-selected {
+        gap: 10px;
+    }
+
+    .wordcloud-frequency table {
+        min-width: 550px;
+    }
+}

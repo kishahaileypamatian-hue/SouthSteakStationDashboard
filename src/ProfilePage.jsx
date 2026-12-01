@@ -60,7 +60,7 @@ export default function ProfilePage() {
   const disabled = loading || Boolean(busy) || Boolean(error.load);
   return <div className="profile-page">
     <header className="profile-heading"><div><h1>Profile Settings</h1>
-</div><button type="button" disabled={Boolean(busy)} onClick={onLogout}>Logout</button></header>
+</div></header>
     {loading && <p role="status">Loading your profile…</p>}
     {error.load && <div role="alert" className="profile-error"><p>{error.load}</p><button type="button" onClick={() => setReload(value => value + 1)}>Try again</button></div>}
     

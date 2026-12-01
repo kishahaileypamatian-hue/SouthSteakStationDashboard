@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { loadSentiments, importFeedback, reviewFeedback } from './data/sentimentData';
 import SentimentCharts from './SentimentCharts';
+import FeedbackWordCloud from './FeedbackWordCloud';
+import SectionNavigation from './SectionNavigation';
 import './sentiment.css';
 
 function MoodFace({ type, selected, onClick }) {
@@ -87,6 +89,13 @@ function ReviewForm({ row, onSaved }) {
   return <details className="feedback-review"><summary>{row.needsReview ? 'Review classification (optional)' : 'Edit verified classification'}</summary><form onSubmit={submit}><fieldset disabled={busy}><label>Sentiment<select value={label} onChange={event => setLabel(event.target.value)}><option value="positive">Positive</option><option value="neutral">Neutral</option><option value="negative">Negative</option></select></label><label>Product assignment<select value={products} onChange={event => setProducts(event.target.value)}><option value="general">General / unassigned</option><option value="ribeye">Ribeye</option><option value="wagyu">Wagyu</option><option value="both">Both products</option></select></label><label>Review note<input type="text" required maxLength={500} value={note} onChange={event => setNote(event.target.value)} placeholder="Reason for confirming or changing this result"/></label><button type="submit">{busy ? 'Saving…' : 'Save reviewed result'}</button></fieldset>{error && <p className="feedback-alert" role="alert">{error}</p>}</form></details>;
 }
 
+const SENTIMENT_SECTIONS = [
+  { id: 'sentiment-overview', label: 'Overview' },
+  { id: 'sentiment-history', label: 'Historical Trends' },
+  { id: 'sentiment-wordcloud', label: 'Word Cloud' },
+  { id: 'sentiment-records', label: 'Feedback Records' },
+];
+
 export default function SentimentPage() {
   const { onLogout } = useOutletContext();
   const [data, setData] = useState(null);
@@ -116,10 +125,33 @@ export default function SentimentPage() {
     change(draft); setDateOpen(false); setDateError('');
   }
   const total = data?.summary.total || 0;
-  return <div className="sentiment-page feedback-page"><header className="sentiment-header"><h1>Sentiment Analysis</h1><div className="sentiment-controls"><label className="feedback-product-label">Product<select aria-label="Feedback product" value={filters.product} onChange={event => change({ product: event.target.value })}><option value="all">All Products</option><option value="ribeye">Ribeye</option><option value="wagyu">Wagyu</option><option value="general">General / unassigned</option></select></label><div className="sentiment-date-control"><button type="button" aria-label="Choose feedback date range" aria-expanded={dateOpen} onClick={() => { setDraft({ start: filters.start, end: filters.end }); setDateError(''); setDateOpen(!dateOpen); }}>Date range</button>{dateOpen && <form className="sentiment-date-range-panel" onSubmit={applyDate}><label>Start date<input type="date" min="1900-01-01" max={data?.today} value={draft.start} onChange={event => setDraft(previous => ({ ...previous, start: event.target.value }))}/></label><label>End date<input type="date" min="1900-01-01" max={data?.today} value={draft.end} onChange={event => setDraft(previous => ({ ...previous, end: event.target.value }))}/></label>{dateError && <p role="alert">{dateError}</p>}<div className="sentiment-date-actions"><button type="button" onClick={() => { change({ start: '', end: '' }); setDateOpen(false); }}>Clear</button><button type="submit">Apply range</button></div></form>}</div><button type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}>Refresh</button><button type="button" className="sentiment-logout" onClick={onLogout}>Logout</button></div></header><p className="sentiment-range-summary">{filters.start ? `${filters.start} – ${filters.end}` : 'All feedback dates'}{data?.availableRange.start && ` · Data available: ${data.availableRange.start} – ${data.availableRange.end}`}</p>{error && <p className="feedback-alert" role="alert">{error}</p>}{notice && <p className="feedback-success" role="status">{notice}</p>}
-  {data?.canEdit && <button type="button" className="feedback-primary" aria-expanded={importOpen} onClick={() => setImportOpen(!importOpen)}>{importOpen ? 'Close import' : 'Import Feedback'}</button>}{data?.canEdit && importOpen && <FeedbackImport onSaved={saved}/>}<p role="status">{loading ? 'Loading saved feedback…' : `${total} matching feedback entries`}</p>{data && <><div className="sentiment-card"><div className="sentiment-row">{['negative','neutral','positive'].map(type => <div className="sentiment-item" key={type}><MoodFace type={type} selected={filters.sentiment === type} onClick={() => change({ sentiment: filters.sentiment === type ? 'all' : type })}/><span>{labelText(type)}</span><strong>{data.summary[type]} · {total ? (data.summary[type] / total * 100).toFixed(1) : '0.0'}%</strong></div>)}</div>{filters.sentiment !== 'all' && <div className="sentiment-scale"><div className="sentiment-track"/><div className={`sentiment-indicator sentiment-indicator-${filters.sentiment}`}/></div>}<button type="button" className="feedback-show-all" onClick={() => change({ sentiment: 'all' })}>Show all sentiments</button></div><div className="feedback-report-controls"><form onSubmit={event => { event.preventDefault(); change({ search: search.trim() }); }}><label>Search feedback<input type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Customer, keyword or post"/></label><button type="submit">Search</button></form><label className="feedback-check"><input type="checkbox" checked={filters.pending === '1'} onChange={event => change({ pending: event.target.checked ? '1' : '0' })}/>Unverified results only</label></div>
-  <SentimentCharts historical={data.historicalSentiment}/>
+  return <div className="sentiment-page feedback-page"><header className="sentiment-header"><h1>Sentiment Analysis</h1><div className="sentiment-controls"><label className="feedback-product-label">Product<select aria-label="Feedback product" value={filters.product} onChange={event => change({ product: event.target.value })}><option value="all">All Products</option><option value="ribeye">Ribeye</option><option value="wagyu">Wagyu</option><option value="general">General / unassigned</option></select></label><div className="sentiment-date-control"><button type="button" aria-label="Choose feedback date range" aria-expanded={dateOpen} onClick={() => { setDraft({ start: filters.start, end: filters.end }); setDateError(''); setDateOpen(!dateOpen); }}>Date range</button>{dateOpen && <form className="sentiment-date-range-panel" onSubmit={applyDate}><label>Start date<input type="date" min="1900-01-01" max={data?.today} value={draft.start} onChange={event => setDraft(previous => ({ ...previous, start: event.target.value }))}/></label><label>End date<input type="date" min="1900-01-01" max={data?.today} value={draft.end} onChange={event => setDraft(previous => ({ ...previous, end: event.target.value }))}/></label>{dateError && <p role="alert">{dateError}</p>}<div className="sentiment-date-actions"><button type="button" onClick={() => { change({ start: '', end: '' }); setDateOpen(false); }}>Clear</button><button type="submit">Apply range</button></div></form>}</div><button type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}>Refresh</button>
+  </div></header>
 
-<section className="feedback-results" aria-label="Saved feedback results">
+<SectionNavigation sections={SENTIMENT_SECTIONS}/>
+
+<p className="sentiment-range-summary">{filters.start ? `${filters.start} – ${filters.end}` : 'All feedback dates'}{data?.availableRange.start && ` · Data available: ${data.availableRange.start} – ${data.availableRange.end}`}</p>{error && <p className="feedback-alert" role="alert">{error}</p>}{notice && <p className="feedback-success" role="status">{notice}</p>}
+  {data?.canEdit && <button type="button" className="feedback-primary" aria-expanded={importOpen} onClick={() => setImportOpen(!importOpen)}>{importOpen ? 'Close import' : 'Import Feedback'}</button>}{data?.canEdit && importOpen && <FeedbackImport onSaved={saved}/>}<p role="status">{loading ? 'Loading saved feedback…' : `${total} matching feedback entries`}</p>{data && <><div
+  id="sentiment-overview"
+  className="sentiment-card quick-link-section"
+><div className="sentiment-row">{['negative','neutral','positive'].map(type => <div className="sentiment-item" key={type}><MoodFace type={type} selected={filters.sentiment === type} onClick={() => change({ sentiment: filters.sentiment === type ? 'all' : type })}/><span>{labelText(type)}</span><strong>{data.summary[type]} · {total ? (data.summary[type] / total * 100).toFixed(1) : '0.0'}%</strong></div>)}</div>{filters.sentiment !== 'all' && <div className="sentiment-scale"><div className="sentiment-track"/><div className={`sentiment-indicator sentiment-indicator-${filters.sentiment}`}/></div>}<button type="button" className="feedback-show-all" onClick={() => change({ sentiment: 'all' })}>Show all sentiments</button></div><div className="feedback-report-controls"><form onSubmit={event => { event.preventDefault(); change({ search: search.trim() }); }}><label>Search feedback<input type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Customer, keyword or post"/></label><button type="submit">Search</button></form><label className="feedback-check"><input type="checkbox" checked={filters.pending === '1'} onChange={event => change({ pending: event.target.checked ? '1' : '0' })}/>Unverified results only</label></div>
+  <div
+  id="sentiment-history"
+  className="quick-link-section"
+>
+  <SentimentCharts historical={data.historicalSentiment}/>
+</div>
+  <div
+  id="sentiment-wordcloud"
+  className="quick-link-section"
+>
+  <FeedbackWordCloud data={data.wordCloud}/>
+</div>
+
+<section
+  id="sentiment-records"
+  className="feedback-results quick-link-section"
+  aria-label="Saved feedback results"
+>
     <h2>{labelText(filters.sentiment === 'all' ? null : filters.sentiment) === 'Unanalyzed' ? 'All Feedback' : `${labelText(filters.sentiment)} Feedback`} · {data.totalRows}</h2><div className="feedback-scroll"><table><thead><tr><th>Date / customer</th><th>Product / source</th><th>Feedback</th><th>Sentiment / review</th></tr></thead><tbody>{data.rows.map(row => <tr key={`${row.id}-${row.resultId}`}><td>{row.date}<br/>{row.name || 'Unnamed customer'}</td><td>{productLabel(row.products)}<br/>{row.platform}</td><td><p className="feedback-post">{row.post}</p>{row.keywords && <p>Keywords: {row.keywords}</p>}</td><td><strong className={`feedback-label ${row.sentiment || 'neutral'}`}>{labelText(row.sentiment)}</strong><p>{!row.sentiment ? 'Not yet analyzed' : row.needsReview ? 'Automatically classified' : 'Owner verified'}</p>{row.reviewNote && <p>Review note: {row.reviewNote}</p>}{data.canEdit && <ReviewForm row={row} onSaved={saved}/>}</td></tr>)}{!data.rows.length && <tr><td colSpan="4">No feedback matches these filters. {total === 0 ? 'Import a feedback file or clear the filters.' : 'Choose another sentiment.'}</td></tr>}</tbody></table></div><div className="feedback-pagination"><button type="button" disabled={data.page <= 1} onClick={() => setFilters(previous => ({ ...previous, page: String(data.page - 1) }))}>Previous</button><span>Page {data.page} of {data.pages}</span><button type="button" disabled={data.page >= data.pages} onClick={() => setFilters(previous => ({ ...previous, page: String(data.page + 1) }))}>Next</button></div></section></>}</div>;
 }

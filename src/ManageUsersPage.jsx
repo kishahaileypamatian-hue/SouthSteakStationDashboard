@@ -11,6 +11,7 @@ const actionLabels = {
   promote: 'Upgrade to Owner',
   demote: 'Downgrade to Staff',
   'reset-link': 'Generate Reset Link',
+  delete: 'Delete Permanently',
 };
 
 const actionDescriptions = {
@@ -21,6 +22,7 @@ const actionDescriptions = {
   promote: 'This user will receive full owner-level permissions, including the ability to manage other accounts.',
   demote: 'This user will lose owner-level permissions and retain staff access.',
   'reset-link': 'Generate a private password reset link valid for 30 minutes.',
+  delete: 'This account will be permanently deleted. Its username and email will become available for future registration. This action cannot be undone.',
 };
 
 export default function ManageUsersPage() {
@@ -134,6 +136,7 @@ export default function ManageUsersPage() {
     if (
   (action === 'promote' ||
    action === 'demote' ||
+action === 'delete' ||
    selected.role === 'owner') &&
   !password
 ) {
@@ -154,6 +157,7 @@ export default function ManageUsersPage() {
         if (
         action === 'promote' ||
         action === 'demote' ||
+action === 'delete' ||
         selected.role === 'owner'
         ) {
         payload.currentPassword = password;
@@ -260,16 +264,27 @@ export default function ManageUsersPage() {
       );
     }
 
-    if (account.status === 'disabled') {
-      return (
+  if (account.status === 'disabled') {
+    return (
+      <>
         <button
+          type="button"
           className="mu-primary"
           onClick={() => openAction(account, 'reactivate')}
         >
           Reactivate
         </button>
-      );
-    }
+
+        <button
+          type="button"
+          className="mu-danger"
+          onClick={() => openAction(account, 'delete')}
+        >
+          Delete
+        </button>
+      </>
+    );
+  }
 
     if (account.status === 'active') {
       return (
@@ -550,6 +565,7 @@ export default function ManageUsersPage() {
 
                 {(action === 'promote' ||
   action === 'demote' ||
+action === 'delete' ||
   selected.role === 'owner') && (
                   <div className="mu-password-field">
 
@@ -592,7 +608,7 @@ export default function ManageUsersPage() {
                   <button
                     type="submit"
                     className={
-                      ['reject', 'deactivate'].includes(action)
+                      ['reject', 'deactivate', 'delete'].includes(action)
                         ? 'mu-danger'
                         : 'mu-primary'
                     }

@@ -42,7 +42,7 @@ function steakForecastOutput(PDO $connection, array $product, array $run, string
     'wape_percent' => isset($testMetrics['wape_percent'])
         ? (float) $testMetrics['wape_percent']
         : null
-], 'validationStart' => $run['validation_start'], 'validationEnd' => $run['validation_end'], 'selectionStart' => $parameters['selection_start'] ?? null, 'selectionEnd' => $parameters['selection_end'] ?? null, 'candidates' => $parameters['candidates'] ?? [], 'consecutiveDays' => $parameters['consecutive_days'] ?? null, 'discardedRecords' => $parameters['discarded_records'] ?? 0, 'zeroDaysExcludedFromMape' => $parameters['candidates'][$parameters['selected_candidate'] ?? '']['test']['zero_days_excluded_from_mape'] ?? null, 'values' => $values,'recommendedDemandPacks' => forecastPackCount(
+], 'validationStart' => $run['validation_start'], 'validationEnd' => $run['validation_end'], 'selectionStart' => $parameters['selection_start'] ?? null, 'selectionEnd' => $parameters['selection_end'] ?? null, 'candidates' => $parameters['candidates'] ?? [], 'finalModelComputations' => ($_GET['computations'] ?? '') === '1' ? ($parameters['final_model_computations'] ?? null) : null, 'computationTraceAvailable' => isset($parameters['final_model_computations']), 'consecutiveDays' => $parameters['consecutive_days'] ?? null, 'discardedRecords' => $parameters['discarded_records'] ?? 0, 'zeroDaysExcludedFromMape' => $parameters['candidates'][$parameters['selected_candidate'] ?? '']['test']['zero_days_excluded_from_mape'] ?? null, 'values' => $values,'recommendedDemandPacks' => forecastPackCount(
     array_sum(array_column($values, 'quantityKg'))
 ),
 'totalQuantityKg' => round(
@@ -137,6 +137,7 @@ try {
     $canReusePrior = $prior
         && ($priorParameters['source_hash'] ?? '') === $series['source_hash']
         && $hasDailyErrors
+        && ($priorParameters['computation_trace_version'] ?? null) === 1
         && array_key_exists(
             'horizon_wape_percent',
             $priorParameters['candidates'][$selectedCandidate]['test'] ?? []
