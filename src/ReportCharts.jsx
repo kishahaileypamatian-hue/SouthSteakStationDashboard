@@ -291,6 +291,12 @@ export function SalesChart({ rows }) {
 }
 
 export function ShareChart({ shares }) {
+// Descriptive Analysis
+  // DEFENSE: PRODUCT REVENUE SHARE
+// Total revenue = sum of product revenue contributions.
+// Product share = product revenue / total revenue * 100.
+// Provides the basis for relative revenue contribution.
+// Revenue share is different from sales quantity share.
   const total = shares.reduce((sum, product) => sum + product.value, 0);
   const formatted = total >= 1000 ? `₱ ${(total / 1000).toFixed(1)}K` : `₱ ${total.toFixed(0)}`;
   return <ChartPanel title="Sales Share by Product"><div className="share-chart">{total ? <>
@@ -697,6 +703,13 @@ export function MonthlySalesChart({
    DESCRIPTIVE SALES INSIGHTS
    ========================================= */
 
+// Descriptive Analysis
+   // DEFENSE: DESCRIPTIVE SALES INSIGHTS
+// Analyzes historical sales across complete calendar years.
+// Computes total product sales, overall percentage change,
+// latest year-over-year change, and sales rankings.
+// Describes observed historical performance.
+// Does not generate future sales predictions.
 export function SalesInsights({
   records = [],
   products = []
@@ -705,6 +718,11 @@ export function SalesInsights({
     ...new Set(records.map(record => record.year))
   ].sort((a, b) => a - b);
 
+// Descriptive Analysis
+// DEFENSE: COMPARABLE HISTORICAL YEARS
+// Includes only years with complete records
+// for every selected product.
+// Prevents incomplete years from distorting sales comparisons.
   const completeYears = years.filter(year =>
     products.length > 0 &&
     products.every(product =>
@@ -747,7 +765,11 @@ export function SalesInsights({
       Number(record.productId) ===
         Number(product.productId)
     );
-
+// Descriptive Analysis
+// DEFENSE: TOTAL HISTORICAL PRODUCT SALES
+// Formula: Q_total = sum of annual product quantities.
+// Aggregates sales across comparable complete years.
+// Used to determine the best-selling product.
     const total = values.reduce(
       (sum, record) =>
         sum + Number(record.quantity),
@@ -766,6 +788,21 @@ export function SalesInsights({
       record => record.year === lastYear - 1
     );
 
+// Descriptive Analysis
+// DEFENSE: OVERALL SALES PERCENTAGE CHANGE
+// Formula: PC = (S_final - S_initial) / S_initial * 100.
+// S_final = sales quantity in the latest complete year.
+// S_initial = sales quantity in the earliest complete year.
+//
+// Positive result = sales increase.
+// Negative result = sales decrease.
+// Zero result = no change.
+//
+// Previously presented 2021-2025 results:
+// Ribeye = -69.36%.
+// Wagyu = -46.40%.
+//
+// This is percentage change, not compound annual growth rate.
     const change =
       firstYear !== lastYear &&
       first &&
@@ -777,6 +814,17 @@ export function SalesInsights({
           ) * 100
         : null;
 
+// Descriptive Analysis
+// DEFENSE: YEAR OVER YEAR SALES CHANGE
+// Formula: YoY = (S_current - S_previous) / S_previous * 100.
+// Compares the latest complete year against the preceding year.
+//
+// Positive YoY = annual sales growth.
+// Negative YoY = annual sales decline.
+//
+// Previously presented 2024-2025 results:
+// Ribeye = -42.39%.
+// Wagyu = -20.88%.
     const yearOverYear =
       previous &&
       last &&
@@ -795,12 +843,23 @@ export function SalesInsights({
     };
   });
 
+// Descriptive Analysis
+// DEFENSE: BEST SELLING PRODUCT COMPUTATION
+// Ranks products by total historical sales quantity.
+// Sorts quantities from highest to lowest.
+// Best-selling product = product with maximum total quantity.
+// Uses comparable complete historical years.
   const rankedProducts = [...productTotals].sort(
     (a, b) => b.total - a.total
   );
 
   const bestProduct = rankedProducts[0];
 
+// Descriptive Analysis
+// DEFENSE: TOTAL SALES PER YEAR
+// Formula: Y_total = sum of product quantities in year Y.
+// Combines annual sales quantities across selected products.
+// Provides the basis for identifying the highest-selling year.
   const yearTotals = completeYears.map(year => ({
     year,
     total: completeRecords
@@ -812,6 +871,12 @@ export function SalesInsights({
       )
   }));
 
+// Descriptive Analysis
+// DEFENSE: HIGHEST SELLING YEAR
+// Highest-selling year = year with maximum total sales quantity.
+// Sorts yearly totals from highest to lowest.
+// Selects the year with the greatest observed sales quantity.
+// This is descriptive analysis, not predictive forecasting.
   const bestYear = [...yearTotals].sort(
     (a, b) => b.total - a.total
   )[0];

@@ -49,6 +49,13 @@ try {
     LEFT JOIN sentiment_details d ON d.result_id = s.id
     WHERE ' . implode(' AND ', $where);
         $connection->beginTransaction();
+
+        // DEFENSE: SENTIMENT CATEGORY FREQUENCY
+// Counts total customer feedback records.
+// Separately counts positive, neutral, and negative labels.
+// Also tracks unanalyzed and pending-review feedback.
+// These counts provide descriptive sentiment summaries.
+// The query retrieves saved classification results.
         $statement = $connection->prepare("SELECT COUNT(*) total,COALESCE(SUM(s.sentiment = 'positive'),0) positive,COALESCE(SUM(s.sentiment = 'neutral'),0) neutral,COALESCE(SUM(s.sentiment = 'negative'),0) negative,COALESCE(SUM(s.id IS NULL),0) unanalyzed,COALESCE(SUM(COALESCE(d.needs_review,1) = 1),0) pending" . $join);
         $statement->execute($args);
         $summary = array_map('intval',$statement->fetch());

@@ -6,7 +6,16 @@ from datetime import date, timedelta
 
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
-
+# Holt-Winters main function
+# DEFENSE: IQR OUTLIER DETECTION
+# Q1 = 25th percentile.
+# Q3 = 75th percentile.
+# IQR = Q3 - Q1.
+# Lower bound = Q1 - 1.5*IQR.
+# Upper bound = Q3 + 1.5*IQR.
+# Values outside these bounds are flagged as outliers.
+# This function detects outliers; it does not itself
+# remove or replace sales observations.
 def detect_iqr_outliers(values):
     if not values:
         raise ValueError("Cannot detect outliers from empty sales data.")
@@ -54,6 +63,14 @@ def detect_iqr_outliers(values):
     }
 
 
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - MATHEMATICAL MODEL
+# Additive triple exponential smoothing.
+# Estimates level, trend, and seasonal components.
+# Annual model: seasonal period = 365 days.
+# Weekly model: seasonal period = 7 days.
+# Forecast horizon = up to 28 days.
+# Model fitting uses the Python Statsmodels library.
 def forecast_sales(data):
     dates = data["dates"]
     values = data["values"]
@@ -121,10 +138,22 @@ def forecast_sales(data):
             )
 
     if training_window_days is not None:
+
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - TRAINING WINDOW
+# Selects the most recent historical training observations.
+# Training window is determined through model validation.
+# Future actual observations are excluded from model fitting.
         training_values = values[-training_window_days:]
     else:
         training_values = values
 
+# Final 28-day forecasting computation
+# DEFENSE: HOLT WINTERS - MINIMUM TRAINING REQUIREMENT
+# Requires at least two complete seasonal cycles.
+# Annual Holt-Winters: 365 * 2 = 730 days.
+# Weekly Holt-Winters: 7 * 2 = 14 days.
+# Ensures sufficient observations for seasonal initialization.
     minimum_observations = seasonal_periods * 2
 
     if len(training_values) < minimum_observations:
@@ -160,6 +189,29 @@ def forecast_sales(data):
         }
 
     # Fit additive Holt-Winters.
+
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - SMOOTHING EQUATIONS
+# Level:
+# L_t = alpha*(y_t-S_(t-m))
+#       + (1-alpha)*(L_(t-1)+B_(t-1))
+#
+# Trend:
+# B_t = beta*(L_t-L_(t-1)) + (1-beta)*B_(t-1)
+#
+# Seasonal component (Statsmodels additive formulation):
+# S_t = gamma*(y_t-L_(t-1)-B_(t-1))
+#       + (1-gamma)*S_(t-m)
+#
+# L = estimated sales level.
+# B = estimated daily trend.
+# S = seasonal component.
+# m = seasonal period (7 or 365).
+# Alpha = level smoothing coefficient.
+# Beta = trend smoothing coefficient.
+# Gamma = seasonal smoothing coefficient.
+#
+# Both trend and seasonality are additive.
     model = ExponentialSmoothing(
         training_values,
         trend="add",
@@ -172,9 +224,26 @@ def forecast_sales(data):
     )
 
     # Actual model fitting.
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - ACTUAL MODEL FITTING
+# Statsmodels estimates the smoothing parameters.
+# Alpha, beta, and gamma are optimized during fitting.
+# Optimization seeks to minimize squared fitting errors.
+# Level, trend, and seasonal states are estimated.
+# These fitted parameters are not manually hardcoded.
     fitted = model.fit(optimized=True)
 
     # Generate the actual forecast.
+
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - ACTUAL 28 DAY FORECAST
+# Formula: y_hat(t+h) = L + h*B + S_h
+# L = final fitted sales level.
+# B = final fitted daily trend.
+# h = number of forecast days ahead.
+# S_h = seasonal component aligned with forecast day.
+# Example: 5 + 3*0.2 + 4 = 9.6 kg.
+# Generates future predictions from the fitted model.
     predictions = fitted.forecast(horizon)
 
     # Reject invalid numerical predictions.
@@ -193,6 +262,11 @@ def forecast_sales(data):
         # Extract the actual states from the same fitted model.
         # No separate model fitting is performed.
 
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - ACTUAL FITTED STATES
+# Extracts the final level and trend from the fitted model.
+# These are the actual numerical parameters used in forecasts.
+# No separate model fitting is performed for display purposes.
         level = float(fitted.level[-1])
         trend = float(fitted.trend[-1])
 
@@ -201,6 +275,13 @@ def forecast_sales(data):
             for v in fitted.season[-seasonal_periods:]
         ]
 
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - COMPUTED PARAMETERS
+# Retrieves the actual optimized smoothing coefficients.
+# Alpha = smoothing_level.
+# Beta = smoothing_trend.
+# Gamma = smoothing_seasonal.
+# Also retrieves initialization and fitted state information.
         params = fitted.params
 
         def finite_or_none(v):
@@ -221,7 +302,12 @@ def forecast_sales(data):
 
             # Actual Holt-Winters forecast equation:
             # y_hat(t+h) = L + h*B + S_h
-
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - DAILY NUMERICAL SUBSTITUTION
+# Reconstructs the forecast using L + h*B + S_h.
+# Inserts actual fitted parameter values into the equation.
+# This computation is recorded for each future day.
+# Used to explain the mathematical result on the dashboard.
             reconstructed = (
                 level
                 + h * trend
@@ -230,6 +316,12 @@ def forecast_sales(data):
 
             # Verify that the numerical substitution reproduces
             # the prediction generated by Statsmodels.
+# Holt-Winters main function
+# DEFENSE: HOLT WINTERS - COMPUTATION VERIFICATION
+# Compares the reconstructed mathematical result
+# with the actual Statsmodels forecast.
+# Ensures the displayed computation reproduces
+# the prediction generated by the fitted model.
             if not math.isclose(
                 reconstructed,
                 float(raw),

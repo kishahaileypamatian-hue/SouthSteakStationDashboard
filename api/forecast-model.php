@@ -1,4 +1,11 @@
 <?php
+
+// DEFENSE: GENERAL FORECASTING PARAMETERS
+// Forecast horizon = 28 days (four complete weekly cycles).
+// Minimum historical observations = 1825 consecutive days.
+// Training windows are evaluated using validation WAPE.
+// Historical sales are used as a proxy for expected demand.
+
 const STEAK_FORECAST_VERSION = 'daily-forecast-v16';
 const STEAK_FORECAST_HORIZON = 28;
 const STEAK_FORECAST_MIN_DAYS = 1825;
@@ -315,6 +322,12 @@ function forecastSourceHash(array $rows): string
     return hash('sha256', implode("\n", $parts));
 }
 
+
+// DEFENSE: HISTORICAL DATA PREPROCESSING
+// Prepares consecutive daily sales observations for forecasting.
+// Observed zero sales are valid numerical inputs.
+// Missing observations are not automatically treated as zero.
+// Only finite, nonnegative sales quantities are accepted.
 function forecastSeries(array $rows): array
 {
     if (empty($rows)) {
@@ -372,6 +385,18 @@ function forecastSeries(array $rows): array
     ];
 }
 
+
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - INDEPENDENT VARIABLES
+// Uses 19 predictors and one intercept.
+// 1 time trend
+// 6 weekday indicators (Monday is the reference category)
+// 2 annual seasonal features
+// 2 semiannual seasonal features
+// 3 December-specific indicators
+// 3 historical sales lags: 7, 14, and 28 days
+// 2 moving averages: previous 7 and 28 days
+// Dependent variable: actual daily sales quantity.
 function forecastFeatureNames(): array
 {
     return [
@@ -398,7 +423,15 @@ function forecastFeatureNames(): array
     ];
 }
 
-
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - FEATURE COMPUTATION
+// Converts calendar dates and historical sales into predictors.
+// Time trend = day index / 365.25.
+// Seasonal phase = 2 * pi * day_of_year / days_in_year.
+// Annual seasonality = sin(phase), cos(phase).
+// Semiannual seasonality = sin(2*phase), cos(2*phase).
+// Moving average = sum of previous sales / number of days.
+// Lag features use recorded or previously forecast sales.
 function forecastFeatures(DateTimeImmutable $date, int $index, array $history): array
 {
     if ($index < 28 || count($history) < $index) {
@@ -440,7 +473,15 @@ function forecastFeatures(DateTimeImmutable $date, int $index, array $history): 
     return $values;
 }
 
-
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - MODEL FITTING
+// Learns regression coefficients from historical sales.
+// Selected training window for Wagyu Cubes: 730 days.
+// Objective: minimize MSE + lambda * sum(beta_j^2).
+// beta_0 = intercept.
+// beta_j = fitted coefficient for predictor j.
+// Coefficients are estimated, not manually assigned.
+// The intercept is excluded from the ridge penalty.
 function forecastFitRegression(
     array $dates,
     array $values,
@@ -476,6 +517,14 @@ function forecastFitRegression(
         $column = array_column($features, $j);
 
         if ($j > 0) {
+
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - STANDARDIZATION
+// Mean = sum of feature values / number of observations.
+// Scale = sqrt(sum((x - mean)^2) / n).
+// Standardized feature = (x - mean) / scale.
+// Places predictors on comparable numerical scales.
+// A near-zero scale is replaced with 1 to avoid division by zero.
             $means[$j] = array_sum($column) / $n;
             $squares = 0.0;
 
@@ -499,6 +548,15 @@ function forecastFitRegression(
 
         // Ridge regularization: penalize slopes,
         // but do not penalize the intercept.
+
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - REGULARIZATION PARAMETER
+// Lambda = 0.10, a manually specified fixed parameter.
+// Penalizes large regression coefficients.
+// Helps reduce model sensitivity and overfitting risk.
+// Objective: MSE + lambda * sum(beta_j^2).
+// The intercept is not penalized.
+// This parameter was not independently optimized.
         $ridge = 0.10;
         $observedCount = $n;
 
@@ -516,7 +574,12 @@ function forecastFitRegression(
         );
 
         $n += $p - 1;
-
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - QR DECOMPOSITION
+// Solves the augmented regularized least-squares system.
+// Decomposes the feature matrix into orthogonal components.
+// Used to estimate regression coefficients numerically.
+// The following operations are part of actual model fitting.
         $q = [];
         $r = [];
         $kept = [];
@@ -578,6 +641,11 @@ function forecastFitRegression(
         $projected[$k] = $dot;
     }
 
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - COEFFICIENT SOLUTION
+// Back substitution solves the triangular system R*beta = Q^T*y.
+// Produces the fitted regression coefficients.
+// These coefficients are used in the final forecasting equation.
     $solution = array_fill(0, count($kept), 0.0);
 
     for ($k = count($kept) - 1; $k >= 0; $k--) {
@@ -606,8 +674,14 @@ function forecastFitRegression(
     ];
 }
 
-
-
+// MODEL 5 — Croston's Method
+// DEFENSE: INTERMITTENT DEMAND - MODEL FITTING
+// Fits Croston, SBA, and TSB forecasting models.
+// Designed for irregular sales with zero-sales periods.
+// Separately estimates nonzero demand size and either
+// demand intervals or demand occurrence probability.
+// Training windows are compared using validation WAPE.
+// All-zero training observations produce zero forecasts.
 function forecastFitIntermittent(
     string $model,
     array $values,
@@ -630,6 +704,13 @@ function forecastFitIntermittent(
         );
     }
 
+// MODEL 5 — Croston's Method
+// DEFENSE: INTERMITTENT DEMAND - FIXED PARAMETERS
+// Alpha = 0.10 for demand size and interval smoothing.
+// Beta = 0.10 for TSB probability smoothing.
+// Gives 10% weight to new information and 90% to
+// the previously estimated value.
+// These are manually fixed parameters, not optimized values.
     $alpha = 0.1;
     $beta = 0.1;
 
@@ -650,6 +731,14 @@ function forecastFitIntermittent(
         ];
     }
 
+
+// MODEL 5 — Croston's Method
+    // DEFENSE: CROSTON AND SBA - MODEL INITIALIZATION
+// z = estimated nonzero demand size.
+// p = estimated interval between sales occurrences.
+// Initialize z using the first positive sales observation.
+// Initialize p using the number of days up to that observation.
+// Both estimates are updated when positive sales occur.
     // Croston and SBA.
     if ($model === 'croston' || $model === 'sba') {
         $firstDemandIndex = null;
@@ -673,9 +762,25 @@ function forecastFitIntermittent(
             $periodsSinceDemand++;
 
             if ($value > 0) {
+
+// MODEL 5 — Croston's Method
+// DEFENSE: CROSTON - DEMAND SIZE COMPUTATION
+// Formula: z_new = z_old + alpha * (y - z_old)
+// z_old = previous estimated demand size.
+// y = latest nonzero sales quantity.
+// alpha = 0.10.
+// Example: 5 + 0.10 * (8 - 5) = 5.3 kg.
                 $demandSize += $alpha * ($value - $demandSize);
 
                 $lastObservedInterval = $periodsSinceDemand;
+
+// MODEL 5 — Croston's Method
+// DEFENSE: CROSTON - DEMAND INTERVAL COMPUTATION
+// Formula: p_new = p_old + alpha * (q - p_old)
+// p_old = previously estimated interval.
+// q = observed number of days since the last positive sale.
+// alpha = 0.10.
+// Example: 3 + 0.10 * (5 - 3) = 3.2 days.
                 $interval += $alpha * (
                     $periodsSinceDemand - $interval
                 );
@@ -684,11 +789,28 @@ function forecastFitIntermittent(
             }
         }
 
+
+// MODEL 5 — Croston's Method
+// DEFENSE: CROSTON - FINAL FORECAST COMPUTATION
+// Formula: y_hat = z / p
+// z = smoothed nonzero demand size in kg.
+// p = smoothed demand interval in days.
+// Example: 5.3 / 3.2 = 1.65625 kg per day.
+// The final estimate is repeated for all 28 future days.
         $forecast = $interval > 0
             ? $demandSize / $interval
             : 0.0;
 
         if ($model === 'sba') {
+// MODEL 6 — Syntetos-Boylan Approximation (SBA)
+        // DEFENSE: SBA - MATHEMATICAL FORECAST COMPUTATION
+// Formula: y_hat = (1 - alpha/2) * (z/p)
+// Uses the same fitted demand size and interval as Croston.
+// Alpha = 0.10.
+// Correction factor = 1 - (0.10/2) = 0.95.
+// Example: 0.95 * (6/3) = 1.9 kg per day.
+// Correction is intended to reduce Croston's positive bias.
+// Produces a constant daily forecast across the horizon.
             $forecast *= (1 - ($alpha / 2));
         }
 
@@ -704,6 +826,14 @@ function forecastFitIntermittent(
     }
 
     // Teunter-Syntetos-Babai.
+// MODEL 7 — Teunter-Syntetos-Babai (TSB)
+// DEFENSE: TSB - MODEL FITTING
+// TSB estimates demand size and occurrence probability.
+// Unlike Croston, p represents probability, not days.
+// Alpha = 0.10 for smoothing demand size.
+// Beta = 0.10 for smoothing occurrence probability.
+// Probability is updated even during zero-sales days.
+// Demand size is updated only when positive sales occur.
     if ($model === 'tsb') {
         $firstDemandIndex = null;
 
@@ -713,19 +843,48 @@ function forecastFitIntermittent(
                 break;
             }
         }
+
+// MODEL 7 — Teunter-Syntetos-Babai (TSB)
+// DEFENSE: TSB - INITIAL PROBABILITY
+// Initial probability = 1 / days until first positive sale.
+// Example: First positive sale occurred on day 4.
+// Initial probability = 1/4 = 0.25 or 25%.
         $probability = 1.0 / ($firstDemandIndex + 1);
 
         $demandSize = (float) $trainingValues[$firstDemandIndex];
 
         for ($i = $firstDemandIndex + 1; $i < count($trainingValues); $i++) {
             $value = (float) $trainingValues[$i];
+
+// MODEL 7 — Teunter-Syntetos-Babai (TSB)
+// DEFENSE: TSB - DEMAND OCCURRENCE INDICATOR
+// I_t = 1 when actual sales are greater than zero.
+// I_t = 0 when actual sales are zero.
+// Used to update the probability of demand occurrence.
             $occurrence = $value > 0 ? 1.0 : 0.0;
 
+// MODEL 7 — Teunter-Syntetos-Babai (TSB)
+// DEFENSE: TSB - PROBABILITY SMOOTHING
+// Formula: p_new = p_old + beta * (I_t - p_old)
+// p_old = previous estimated demand probability.
+// I_t = actual demand occurrence indicator (0 or 1).
+// Beta = 0.10.
+// Example with zero sales:
+// 0.40 + 0.10 * (0 - 0.40) = 0.36.
+// Demand probability decreases during zero-sales periods.
             $probability += $beta * (
                 $occurrence - $probability
             );
 
             if ($value > 0) {
+
+            // MODEL 7 — Teunter-Syntetos-Babai (TSB)
+// DEFENSE: TSB - DEMAND SIZE SMOOTHING
+// Formula: z_new = z_old + alpha * (y - z_old)
+// z = estimated nonzero demand size.
+// y = latest positive sales quantity.
+// Alpha = 0.10.
+// Updated only when actual sales are greater than zero.
                 $demandSize += $alpha * (
                     $value - $demandSize
                 );
@@ -733,6 +892,14 @@ function forecastFitIntermittent(
         }
 
         return [
+// MODEL 7 — Teunter-Syntetos-Babai (TSB)
+    // DEFENSE: TSB - FINAL FORECAST EQUATION
+// Formula: y_hat = p * z
+// p = estimated probability of demand occurrence.
+// z = estimated nonzero demand size in kg.
+// Example: 0.40 * 6 = 2.4 kg per day.
+// The final fitted estimate is repeated for 28 future days.
+// Future probability is not reduced without new observations.
             'forecast' => max(0.0, $probability * $demandSize),
             'p' => $probability,
             'z' => $demandSize,
@@ -746,8 +913,14 @@ function forecastFitIntermittent(
         );
     }
 
-
-
+// Forecasting model evaluation
+// DEFENSE: FORECAST MODEL TRAINING
+// Routes each model to its appropriate fitting procedure.
+// Ridge regression estimates regression coefficients.
+// Croston, SBA, and TSB estimate smoothed demand states.
+// Holt-Winters fitting is performed in Python.
+// Mean, annual seasonal, and naive calculations
+// do not require a separate fitted regression model.
 function forecastTrain(
     string $model,
     array $dates,
@@ -797,8 +970,13 @@ function forecastTrain(
     throw new RuntimeException('Unsupported forecasting model.');
 }
 
-
-
+// Forecasting model evaluation
+// DEFENSE: FORECAST MODEL PREDICTION
+// Generates future daily quantities using the selected model.
+// Uses the model-specific equation and numerical parameters.
+// Produces predictions for the specified forecast dates.
+// Records actual numerical substitutions when tracing is enabled.
+// Does not use future actual sales as prediction inputs.
 function forecastPredict(
     string $model,
     array $dates,
@@ -819,6 +997,15 @@ function forecastPredict(
             -($trainingWindowDays ?? 28)
         );
 
+// MODEL 3 — Recent Mean
+// DEFENSE: RECENT MEAN - MATHEMATICAL COMPUTATION
+// Formula: y_hat = R / n
+// R = total sales during the selected historical window.
+// n = number of days in the selected window.
+// Evaluated windows: 28, 90, 180, and 365 days.
+// Example: 180 kg / 90 days = 2 kg per day.
+// The same average is used for all 28 forecast days.
+// Serves as a simple baseline for model comparison.
         $mean = array_sum($recent) / count($recent);
         if ($trace !== null) {
             $trace = ['formula' => 'y_hat = R / n',
@@ -829,6 +1016,12 @@ function forecastPredict(
         return array_fill(0, count($futureDates), $mean);
     }
 
+    //MODEL 1 — Trend-Adjusted Annual Seasonal
+    // DEFENSE: ANNUAL SEASONAL - TRAINING WINDOW
+// Evaluated scaling windows: 90, 180, and 365 days.
+// The best validation window for Ribeye was 180 days.
+// The scaling window is selected through validation WAPE.
+// 90 days is the fallback window when none is specified.
     // Trend-adjusted annual seasonal forecasting
     if ($model === 'annual_scaled') {
         $window = $trainingWindowDays ?? 90;
@@ -847,6 +1040,16 @@ function forecastPredict(
             $window
         );
 
+// MODEL 1 — Trend-Adjusted Annual Seasonal
+// DEFENSE: ANNUAL SEASONAL - SCALING FACTOR COMPUTATION
+// Formula: k = R / P
+// R = total sales during the recent scaling window.
+// P = total sales during the window shifted 365 days back.
+// k = scaling factor that adjusts historical sales.
+// k > 1 indicates increased sales between comparison windows.
+// k < 1 indicates decreased sales between comparison windows.
+// If P = 0, the recent mean is used as a fallback.
+
         $priorTotal = array_sum($prior);
 
         $factor = $priorTotal > 0
@@ -863,6 +1066,17 @@ function forecastPredict(
                 'symbols'=>['y_hat'=>'forecast kg','t'=>'forecast date','k'=>'R/P scaling factor','R'=>'recent total kg','P'=>'total kg in window shifted 365 days back','A_t'=>'same calendar date previous year sales kg','n'=>'window days'],
                 'fitted_parameters'=>['R'=>array_sum($recent),'P'=>$priorTotal,'k'=>$factor,'n'=>count($recent),'fallback_mean'=>array_sum($recent)/count($recent)],'daily'=>[]];
         }
+
+
+        // MODEL 1 — Trend-Adjusted Annual Seasonal
+        // DEFENSE: ANNUAL SEASONAL - DAILY FORECAST EQUATION
+// Formula: y_hat(t) = max(0, k * A_t)
+// k = computed scaling factor.
+// A_t = actual sales on the same calendar date last year.
+// Example: 2.243169 * 10 = 22.43169 kg.
+// If last year's sales were zero, the forecast is zero.
+// Uses the recent mean if the historical reference is missing.
+// Repeats this computation for each of the 28 forecast dates.
         foreach ($futureDates as $date) {
             $previous = forecastDate($date)
                 ->modify('-1 year')
@@ -888,6 +1102,13 @@ function forecastPredict(
         $trainingDates = array_slice($dates, 0, $end);
         $trainingValues = array_slice($values, 0, $end);
 
+// MODELS 8 AND 9 — Weekly and Annual Holt-Winters
+        // DEFENSE: HOLT WINTERS - SEASONAL PERIOD
+// Annual Holt-Winters: m = 365 days.
+// Weekly Holt-Winters: m = 7 days.
+// Both models use additive level, trend, and seasonality.
+// Actual fitting and forecasting are performed in
+// python/forecast.py using the Statsmodels library.
         $seasonalPeriods = $model === 'holt_winters_365' ? 365 : 7;
 
         return forecastRunPython(
@@ -944,6 +1165,15 @@ function forecastPredict(
         $index = $end + $offset;
 
         if ($model === 'seasonal_naive_7') {
+// MODEL 4 — Weekly Seasonal Naive
+        // DEFENSE: WEEKLY SEASONAL NAIVE - DAILY COMPUTATION
+// Formula: y_hat(t) = y(t-7)
+// Seasonal period m = 7 days.
+// Uses the sales quantity from seven days earlier.
+// Example: Last Monday sold 5 kg, so next Monday = 5 kg.
+// Beyond the first week, previously forecast values are reused.
+// Repeats the seven-day pattern four times for 28 days.
+// Serves as the seasonal baseline model.
             $predicted = $history[$index - 7];
             if ($trace !== null) {
                 $ref = $index - 7;
@@ -959,6 +1189,14 @@ function forecastPredict(
             $predicted = 0.0;
             $terms = [];
 
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RIDGE REGRESSION - DAILY FORECAST COMPUTATION
+// Formula: y_hat = beta_0 + sum(beta_j * x_standardized_j).
+// x_standardized_j = (x_j - mean_j) / scale_j.
+// Each predictor is multiplied by its fitted coefficient.
+// All contributions are added to the intercept.
+// The calculation is repeated for each forecast date.
+// Negative predictions are clipped to zero afterward.
             foreach ($features as $j => $value) {
                 if ($j === 0) {
                     $predicted += $fit['coefficients'][$j] * $value;
@@ -985,6 +1223,13 @@ function forecastPredict(
 
         $predicted = max(0.0, (float) $predicted);
         $predictions[] = $predicted;
+
+// MODEL 2 — Ridge-Regularized Linear Regression
+// DEFENSE: RECURSIVE MULTI-STEP FORECASTING
+// Appends the generated prediction to the available history.
+// Future lag features may use previous forecasted quantities.
+// This allows forecasting beyond the first future day.
+// No unknown future actual sales are used as model inputs.
         $history[] = $predicted;
 
     }
@@ -993,6 +1238,19 @@ function forecastPredict(
 }
 
 
+// Forecasting model evaluation
+// DEFENSE: FORECAST EVALUATION - MATHEMATICAL METRICS
+// A = actual sales; F = forecasted sales.
+// n = number of evaluated observations.
+//
+// MAE = sum(abs(A-F)) / n
+// RMSE = sqrt(sum((A-F)^2) / n)
+// MAPE = 100 * mean(abs(A-F)/A), for A > 0
+// Daily WAPE = 100 * sum(abs(A-F)) / sum(A)
+//
+// Lower error values indicate better forecast performance.
+// MAPE excludes individual zero-sales observations.
+// WAPE requires the total actual sales to be positive.
 function forecastMetrics(array $actual, array $predicted): array
 {
     $n = count($actual);
@@ -1008,6 +1266,13 @@ function forecastMetrics(array $actual, array $predicted): array
     $nonzero = 0;
 
     foreach ($actual as $i => $value) {
+
+// Forecasting model evaluation
+// DEFENSE: DAILY FORECAST ERROR COMPUTATION
+// Signed error = Forecast - Actual.
+// Absolute error = abs(Forecast - Actual).
+// Squared error = (Forecast - Actual)^2.
+// These values are accumulated for MAE, RMSE, and WAPE.
         $error = $predicted[$i] - $value;
 
         $absolute += abs($error);
@@ -1015,6 +1280,12 @@ function forecastMetrics(array $actual, array $predicted): array
         $actualTotal += $value;
 
         if ($value > 0) {
+
+// Forecasting model evaluation
+// DEFENSE: MAPE COMPUTATION
+// Percentage error = abs(Forecast - Actual) / Actual * 100.
+// Only nonzero actual observations are included.
+// Prevents division by zero on zero-sales days.
             $percentage += abs($error) / $value * 100;
             $nonzero++;
         }
@@ -1107,6 +1378,13 @@ function forecastEvaluate(
 }
 
 
+// Forecasting model evaluation
+// DEFENSE: ROLLING-ORIGIN FORECAST VALIDATION
+// Models are evaluated using historical 28-day windows.
+// Each forecast uses only observations before its origin.
+// Historical future observations serve as actual outcomes.
+// The same evaluation periods are used for model comparison.
+// Validation results determine model and window selection.
 function forecastEvaluatePeriods(
     string $model,
     array $dates,
@@ -1214,7 +1492,13 @@ function forecastEvaluatePeriods(
             $predicted = $case['predicted'];
 
             $metrics = forecastMetrics($actual, $predicted);
-
+// Forecasting model evaluation
+// DEFENSE: 28 DAY - CUMULATIVE FORECAST ERROR
+// First sum the 28 daily actual sales quantities.
+// Then sum the 28 daily forecast quantities.
+// Window error = abs(total forecast - total actual).
+// Accumulate window errors across evaluation periods.
+// This differs from summing individual daily absolute errors.
             $totalAbsoluteError += abs(
             array_sum($predicted) - array_sum($actual)
         );
@@ -1289,12 +1573,27 @@ function forecastEvaluatePeriods(
 
     $overallMetrics['horizon_absolute_error'] =
         $totalAbsoluteError;
-
+// Forecasting model evaluation
+// DEFENSE: 28 DAY WAPE - PRIMARY SELECTION METRIC
+// Formula: WAPE = 100 * sum(abs(F_28 - A_28)) / sum(A_28).
+// F_28 = cumulative forecast in each 28-day window.
+// A_28 = cumulative actual sales in each 28-day window.
+// Lower WAPE means lower cumulative forecasting error.
+// Supports inventory planning and replenishment decisions.
+// This is the primary model selection criterion.
     $overallMetrics['horizon_wape_percent'] =
         $totalActual > 0
             ? 100 * $totalAbsoluteError / $totalActual
             : null;
 
+// Forecasting model evaluation
+// DEFENSE: FORECAST BIAS - MATHEMATICAL COMPUTATION
+// Formula: Bias = 100 * sum(Forecast - Actual) / sum(Actual).
+// Positive bias indicates aggregate overforecasting.
+// Negative bias indicates aggregate underforecasting.
+// Zero bias indicates no net directional error.
+// Bias is not the percentage of overfitting.
+// Positive and negative forecast errors may cancel out.
     $overallMetrics['bias_percent'] =
         $totalActual > 0
             ? 100 * $totalSignedError / $totalActual
@@ -1310,7 +1609,14 @@ function forecastEvaluatePeriods(
     return $overallMetrics;
 }
 
-
+// Forecasting model evaluation
+// DEFENSE: MODEL SELECTION CRITERIA
+// Selects the eligible candidate with the lowest
+// 28-day cumulative validation WAPE.
+// Daily MAE is used to break WAPE ties.
+// Selected Ribeye model: Trend-Adjusted Annual Seasonal.
+// Selected Wagyu model: Ridge-Regularized Linear Regression.
+// Testing results are not used to choose the winning model.
 function forecastSelectModel(array $candidates, bool $requireBaseline = true): string
 {
     if ($requireBaseline && !isset($candidates['seasonal_naive_7']['selection'])) {
@@ -1384,7 +1690,12 @@ function forecastDateIndex(array $dates, string $targetDate): int
     return $index;
 }
 
-
+// Forecasting model evaluation
+// DEFENSE: MONTHLY FORECAST EVALUATION ORIGINS
+// Creates one historical forecast origin per month.
+// Each origin starts on the first day of the month.
+// Each evaluation forecasts the following 28 days.
+// Provides 12 monthly evaluation windows per calendar year.
 function forecastMonthlyPeriods(array $dates, int $year): array
 {
     $periods = [];
@@ -1412,7 +1723,16 @@ function forecastMonthlyPeriods(array $dates, int $year): array
     return $periods;
 }
 
-
+// Final 28-day forecasting computation
+// DEFENSE: COMPLETE PREDICTIVE ANALYTICS PIPELINE
+// 1. Prepare historical daily sales.
+// 2. Establish validation and retrospective test periods.
+// 3. Fit and evaluate nine forecasting model families.
+// 4. Compare eligible historical training windows.
+// 5. Select the lowest validation WAPE.
+// 6. Refit models using available historical observations.
+// 7. Generate the final 28-day forecast.
+// 8. Save parameters and actual computation traces.
 function buildSteakForecast(array $series): array
 {
     $days = $series['days'];
@@ -1426,6 +1746,13 @@ function buildSteakForecast(array $series): array
         );
     }
 
+// Final 28-day forecasting computation
+// DEFENSE: CHRONOLOGICAL VALIDATION AND TESTING
+// Latest complete calendar year = retrospective test year.
+// Two preceding calendar years = validation years.
+// Validation is used for model selection.
+// Testing evaluates the already selected model.
+// Historical order is preserved to prevent future data leakage.    
     // Latest complete calendar year for testing.
     $testYear = (int) forecastDate($dates[$n - 1])->format('Y');
 
@@ -1483,6 +1810,12 @@ function buildSteakForecast(array $series): array
 
 
     foreach ([
+
+// Final 28-day forecasting computation
+// DEFENSE: MEAN AND ANNUAL SEASONAL TRAINING WINDOWS
+// Recent Mean candidates: 28, 90, 180, 365 days.
+// Annual Seasonal candidates: 90, 180, 365 days.
+// Each eligible window is evaluated using validation WAPE.
         'recent_mean' => [28, 90, 180, 365],
         'annual_scaled' => [90, 180, 365]
     ] as $model => $windows) {
@@ -1514,6 +1847,13 @@ function buildSteakForecast(array $series): array
     // Check which Linear Regression windows have enough
     // training examples at every validation origin.
     $eligibleWindows = [];
+
+    // Final 28-day forecasting computation
+// DEFENSE: RIDGE REGRESSION - TRAINING WINDOW SELECTION
+// Checks eligibility of 730-day and 1095-day windows.
+// Candidates must have sufficient historical observations.
+// Training window selection depends on validation performance.
+// Wagyu's selected training window was 730 days.
 
     foreach ([730, 1095] as $windowDays) {
         $eligible = true;
@@ -1655,6 +1995,13 @@ function buildSteakForecast(array $series): array
     }
 
     // Select the winning model and training window.
+
+    // Final 28-day forecasting computation
+// DEFENSE: FINAL WINNING MODEL SELECTION
+// Chooses the model and training window with the lowest
+// eligible 28-day total validation WAPE.
+// The selected model is evaluated separately on test data.
+// Test performance does not determine the winner.
     $winner = forecastSelectModel($candidates);
 
     $winnerModel = $candidates[$winner]['model'];
@@ -1701,8 +2048,13 @@ function buildSteakForecast(array $series): array
             $finalTrainingStartIndex = max(0, $n - 7);
         }
 
-
-
+// Final 28-day forecasting computation
+// DEFENSE: 28 DAY - FORECAST HORIZON
+// H = 28 future days, equivalent to four weeks.
+// Starts one day after the latest historical observation.
+// Generates consecutive dates for h = 1 through h = 28.
+// Supports 7-day, 14-day, and 28-day replenishment planning.
+// The horizon is a predefined practical planning parameter.
     // Generate the next 28 forecast dates.
     $futureDates = [];
     $last = forecastDate($dates[$n - 1]);
@@ -1723,8 +2075,22 @@ function buildSteakForecast(array $series): array
     foreach ($families as $model => $group) {
         $name = forecastSelectModel($group, false);
         $window = $group[$name]['training_window_days'];
+
+// Final 28-day forecasting computation
+// DEFENSE: FINAL MODEL FITTING
+// Refits the best eligible configuration of each model family.
+// Uses historical observations through the latest sales date.
+// Generates actual fitted parameters for the final forecast.
+// The winning model's forecast is used by the dashboard.
         $modelFit = forecastTrain($model, $dates, $values, $n, $window);
         $trace = [];
+// Final 28-day forecasting computation
+// DEFENSE: ACTUAL 28 DAY FORECAST COMPUTATION
+// Executes the model-specific mathematical equation.
+// Generates one expected sales quantity per future day.
+// Captures actual parameters and numerical substitutions.
+// This is the main computation used by Model Computations.
+// These are calculated predictions, not hardcoded results.
         $modelPredictions = forecastPredict($model, $dates, $values, $n, $futureDates, $modelFit, $window, $trace);
         if (count($trace['daily'] ?? []) !== count($futureDates)) {
             throw new RuntimeException('Incomplete final computation trace for '.$model);
@@ -1733,11 +2099,22 @@ function buildSteakForecast(array $series): array
             $trace['daily'][$i]['day'] = $i + 1;
             $trace['daily'][$i]['date'] = $date;
             $trace['daily'][$i]['prediction_kg'] = (float)$modelPredictions[$i];
+// Final 28-day forecasting computation
+            // DEFENSE: FINAL FORECAST QUANTITY
+// Saves daily predictions rounded to three decimal places.
+// Raw numerical computations are preserved in the trace.
+// The saved quantity is used for downstream inventory planning.
             $trace['daily'][$i]['saved_quantity_kg'] = round((float)$modelPredictions[$i], 3);
         }
         $startIndex = max(0, $n - ($window ?? $n));
         if ($model === 'seasonal_naive_7') $startIndex = max(0, $n-7);
         if ($model === 'annual_scaled') $startIndex = max(0, $n-365-$window);
+// Final 28-day forecasting computation   
+// DEFENSE: ACTUAL FITTED MATHEMATICAL EQUATION
+// Inserts the computed or fitted numerical parameters
+// into the corresponding model equation.
+// Allows users to inspect the exact forecasting calculation.
+// This equation describes the actual saved forecast run.   
         // Printable equation with numerical fitted parameters (daily inputs vary).
         $fp = $trace['fitted_parameters'] ?? [];
         if ($model === 'linear_regression') {
@@ -1762,6 +2139,14 @@ function buildSteakForecast(array $series): array
         $trace['training_end'] = $dates[$n-1];
         $trace['validation_horizon_wape_percent'] = $group[$name]['selection']['horizon_wape_percent'];
         $trace['validation_mae'] = $group[$name]['selection']['mae'];
+
+// Final 28-day forecasting computation
+// DEFENSE: CUMULATIVE 28 DAY FORECAST COMPUTATION
+// Formula: D_28 = sum(y_hat_t), for t = 1 through 28.
+// Adds all 28 individual daily forecast quantities.
+// Also records the sum of rounded saved daily predictions.
+// The rounded and unrounded totals may differ slightly.
+// Cumulative forecast demand supports inventory replenishment.
         $trace['total_prediction_kg'] = array_sum($modelPredictions);
         $trace['total_rounded_prediction_kg'] = array_sum(array_column($trace['daily'],'saved_quantity_kg'));
         $computations[$model] = $trace;

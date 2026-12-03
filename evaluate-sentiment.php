@@ -75,6 +75,13 @@ echo str_repeat('=', 75) . PHP_EOL;
 foreach ($reviews as $review) {
 
     // All 65 submitted human reference labels were positive.
+// Sentiment Analysis Evaluation
+// DEFENSE: SENTIMENT EVALUATION REFERENCE LABELS
+// Compares automated sentiment predictions against
+// submitted human reference classifications.
+// All 65 reference labels in this evaluation are positive.
+// The dataset is imbalanced and does not establish
+// reliable negative or neutral classification performance.
     $expected = 'positive';
 
     $v1 = $review['v1_sentiment'];
@@ -85,7 +92,12 @@ foreach ($reviews as $review) {
             . $review['id'] . PHP_EOL
         );
     }
-
+// Word Cloud
+// DEFENSE: SENTIMENT CLASSIFICATION EVALUATION
+// Executes the current bilingual sentiment algorithm.
+// Retrieves its predicted label and mathematical score.
+// Compares the result with the human reference label.
+// Also compares the current and previous algorithm versions.
     $result = feedbackSentiment(
         $review['review_text'],
         $review['keywords'] ?? ''
@@ -96,6 +108,11 @@ foreach ($reviews as $review) {
     $v1Counts[$v1]++;
     $v2Counts[$v2]++;
 
+// Word Cloud
+// DEFENSE: SENTIMENT CORRECT CLASSIFICATION
+// A prediction is correct when predicted label
+// equals the human reference label.
+// Counts correct predictions separately for V1 and V2.
     $v1Pass = $v1 === $expected;
     $v2Pass = $v2 === $expected;
 
@@ -132,6 +149,18 @@ foreach ($reviews as $review) {
     }
 }
 
+// Sentiment Analysis
+// DEFENSE: SENTIMENT ACCURACY MATHEMATICAL EQUATION
+// Formula: Accuracy = correct predictions / total reviews * 100.
+//
+// Example:
+// 64 correct predictions / 65 reviews * 100
+// = 98.46% classification accuracy.
+//
+// The example assumes all 65 reference labels are positive.
+// Accuracy is different from the normalized sentiment score.
+// Because the reference dataset contains only positive labels,
+// accuracy alone cannot establish multiclass effectiveness.
 $v1Accuracy = ($v1Correct / $total) * 100;
 $v2Accuracy = ($v2Correct / $total) * 100;
 

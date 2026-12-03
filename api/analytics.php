@@ -31,6 +31,13 @@ function ensureSteakDates(PDO $connection, array $dates): void
  * Uses observed daily sales only.
  * Missing quantities and revenue remain unknown.
  */
+// DESCRIPTIVE ANALYTICS
+// DEFENSE: DESCRIPTIVE ANALYTICS - HISTORICAL SALES
+// Aggregates recorded sales by product, month, and year.
+// Total quantity = sum of observed sales quantities.
+// Total revenue = sum of recorded revenue values.
+// Counts observed sales dates to determine completeness.
+// Missing observations are excluded rather than assumed zero.
 function steakHistoricalSales(PDO $connection, int $hubId): array
 {
     $statement = $connection->prepare("
@@ -141,10 +148,19 @@ function steakHistoricalSales(PDO $connection, int $hubId): array
                 'complete' => false,
             ];
         }
-
+// Descriptive Analysis
+// DEFENSE: ANNUAL SALES QUANTITY COMPUTATION
+// Formula: Annual sales = sum of monthly sales quantities.
+// Adds monthly sales quantities into each product's annual total.
+// Used for yearly sales comparison and historical trend analysis.
         $yearly[$key]['quantity'] += $quantity;
 
         if ($revenue !== null) {
+// Descriptive Analysis
+// DEFENSE: ANNUAL REVENUE COMPUTATION
+// Formula: Annual revenue = sum of monthly revenue.
+// Aggregates available monthly revenue values.
+// Revenue is distinct from the physical sales quantity.
             $yearly[$key]['revenue'] =
                 ($yearly[$key]['revenue'] ?? 0)
                 + $revenue;
@@ -165,7 +181,12 @@ function steakHistoricalSales(PDO $connection, int $hubId): array
         if ($row['revenue'] !== null) {
             $row['revenue'] = round($row['revenue'], 2);
         }
-
+// Descriptive Analysis
+// DEFENSE: ANNUAL SALES DATA COMPLETENESS
+// A year is complete when observed days equal expected days.
+// Expected days = 365 for a regular year.
+// Expected days = 366 for a leap year.
+// Complete years are required for reliable annual comparisons.
         $row['complete'] =
             $row['observedDays'] === $row['expectedDays'];
     }

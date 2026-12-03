@@ -368,7 +368,7 @@ function ModelComparison({ run, latestSaleDate }) {
                 )}
               </strong>
 
-              <p>28-day total validation WAPE</p>
+              <p>4 weeks total validation WAPE</p>
 
               <p>
                 Selected window:
@@ -400,7 +400,7 @@ function ModelComparison({ run, latestSaleDate }) {
                   <th>Rank</th>
                   <th>Forecasting Model</th>
                   <th>Window</th>
-                  <th>28-Day WAPE</th>
+                  <th>4 Weeks WAPE</th>
                   <th>Daily WAPE</th>
                   <th>Daily MAE</th>
                   <th>Daily RMSE</th>
@@ -472,19 +472,7 @@ function ModelComparison({ run, latestSaleDate }) {
             </table>
           </div>
 
-          <p className="forecast-note">
-            Models are ranked by 28-day total validation WAPE.
-            Lower error values indicate better forecasting
-            performance. Daily MAE is used as a secondary
-            ranking criterion.
-          </p>
 
-          <p className="forecast-note">
-            These are validation results, not retrospective
-            testing results. The annual seasonal model uses
-            a scaling window rather than a regression
-            training window.
-          </p>
   </>
 )}
 
@@ -553,11 +541,7 @@ export default function ForecastPanel({ product, onShowForecast }) {
   }
 
   return <section className="forecast-panel" aria-label="Demand forecasting">
-    <div className="forecast-heading"><div><h2>{data?.horizonDays ?? 28}-Day Demand Forecast</h2>
-    <p>
-  Forecasts expected demand using historical sales and
-  the best-performing model based on 28-day validation WAPE.
-</p>
+    <div className="forecast-heading"><div><h2>Weekly Demand Forecast</h2>
     </div><div className="forecast-actions">
       {data?.canGenerate && <button type="button" className="forecast-generate" disabled={!ready || loading || generating} onClick={generate}>{generating ? 'Evaluating models…' : 'Generate Forecast'}</button>}
       <button type="button" disabled={!runs.length || generating || loading} onClick={() => onShowForecast(runs)}>Show Forecast on Chart</button>

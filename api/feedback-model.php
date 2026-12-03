@@ -1,6 +1,12 @@
 <?php
 const FEEDBACK_MODEL_VERSION = 'en-tl-lexicon-v2';
 
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT ANALYSIS - TEXT PREPROCESSING
+// Normalizes customer feedback before classification.
+// Standardizes letter case, apostrophes, and whitespace.
+// Reduces differences caused by text formatting.
+// Prepares English, Filipino, and Taglish text for matching.
 function feedbackNormalize(string $text): string
 {
     $text = str_replace(['’','‘'], "'", $text);
@@ -56,8 +62,29 @@ function feedbackProducts(string $text, ?string $explicit = null): array
     return $products;
 }
 
+// Sentiment analysis mathematical model
+// DEFENSE: BILINGUAL LEXICON BASED SENTIMENT CLASSIFICATION
+// Custom rule-based multiclass classification algorithm.
+// Uses predefined English and Filipino sentiment dictionaries.
+// Does not use an external sentiment library or trained ML model.
+//
+// Mathematical model:
+// S = (P - N) / (P + N).
+// P = total positive sentiment weight.
+// N = total absolute negative sentiment weight.
+// S = normalized sentiment score between -1 and +1.
+//
+// Positive: S > 0.2.
+// Neutral: -0.2 <= S <= 0.2.
+// Negative: S < -0.2.
 function feedbackSentiment(string $post, string $keywords = ''): array
 {
+// Sentiment analysis mathematical model
+// DEFENSE: POSITIVE SENTIMENT DICTIONARY
+// Custom English and Filipino positive vocabulary.
+// Each recognized positive word initially receives +1 polarity.
+// Examples: good, delicious, masarap, malambot, sulit.
+// Final polarity may change depending on negation.
     $positive = [
         'good','great','best','excellent','amazing',
         'outstanding','impressive','delicious','tasty',
@@ -83,6 +110,12 @@ function feedbackSentiment(string $post, string $keywords = ''): array
         'suwabe','swabe','uulit'
     ];
 
+// Sentiment analysis mathematical model
+// DEFENSE: NEGATIVE SENTIMENT DICTIONARY
+// Custom English and Filipino negative vocabulary.
+// Each recognized negative word initially receives -1 polarity.
+// Examples: bad, tough, matigas, mahal, pangit.
+// Final polarity may change depending on negation.    
     $negative = [
         'bad','awful','terrible','disappointing',
         'disappointed','disappoint','disappoints',
@@ -104,6 +137,13 @@ function feedbackSentiment(string $post, string $keywords = ''): array
 
     $negative = array_unique(array_map('trim', $negative));
 
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT PHRASE RECOGNITION
+// Assigns predefined polarity to multiword expressions.
+// Positive phrase example: "worth it" = +1.
+// Negative phrase example: "not worth it" = -1.
+// Phrases are matched before individual words.
+// Prevents misleading classification of common expressions. 
     $phrases = [
         // Positive phrases
         'high quality' => 1,
@@ -143,6 +183,14 @@ function feedbackSentiment(string $post, string $keywords = ''): array
         'di malambot' => -1
     ];
 
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT NEGATION HANDLING
+// Recognizes English and Filipino negation expressions.
+// Examples: not, never, hindi, di, wala.
+// Negation can reverse a sentiment word's polarity.
+// Example: good = +1, not good = -1.
+// Example: matigas = -1, hindi matigas = +1
+// when handled by the applicable word or phrase rules.
     $negators = [
         'not','no','never',"don't","doesn't","didn't",
         "isn't","wasn't","aren't","won't","can't",
@@ -151,6 +199,11 @@ function feedbackSentiment(string $post, string $keywords = ''): array
         'wag','wala','walang'
     ];
 
+// Sentiment analysis mathematical model
+// DEFENSE: NEGATION SCOPE BOUNDARIES
+// Stops negation searching at punctuation or conjunctions.
+// Examples: comma, period, but, pero, however.
+// Prevents negation from affecting unrelated clauses.
     $boundaries = [
         '.','!','?',';',',',
         'but','pero','however','kaso','although',
@@ -158,6 +211,12 @@ function feedbackSentiment(string $post, string $keywords = ''): array
     ];
 
     // Match longer phrases before shorter phrases.
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT PHRASE MATCHING PRIORITY
+// Sorts phrases by descending string length.
+// Longer matching expressions are checked before shorter ones.
+// A recognized phrase is processed as one sentiment cue.
+// Avoids counting its component words again.
     uksort($phrases, function ($a, $b) {
         return strlen($b) <=> strlen($a);
     });
@@ -166,6 +225,17 @@ function feedbackSentiment(string $post, string $keywords = ''): array
     $weights = [];
 
     foreach ([
+
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT SOURCE WEIGHTS
+// Customer review text weight = 1.0.
+// Associated keyword weight = 0.5.
+// The full review receives greater importance than keywords.
+// Positive review cue contributes +1.0.
+// Negative review cue contributes -1.0.
+// Positive keyword cue contributes +0.5.
+// Negative keyword cue contributes -0.5.
+// Weights are manually defined parameters.
         ['post', $post, 1.0],
         ['keywords', $keywords, 0.5]
     ] as $source) {
@@ -180,6 +250,13 @@ function feedbackSentiment(string $post, string $keywords = ''): array
         );
 
         // Recognize words, contractions and punctuation.
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT TOKENIZATION
+// Uses PHP regular expressions to identify words,
+// contractions, and relevant punctuation.
+// Converts normalized customer feedback into tokens.
+// Tokens are compared against the bilingual sentiment lexicon.
+// Punctuation is retained for negation boundary detection.
         preg_match_all(
             "/[\p{L}]+(?:'[\p{L}]+)?|[.!?;,]/u",
             $normalized,
@@ -190,6 +267,13 @@ function feedbackSentiment(string $post, string $keywords = ''): array
 
         // Normalize elongated words only when a known
         // sentiment term can be recovered.
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT ELONGATED WORD NORMALIZATION
+// Handles informal social media expressions.
+// Example: "masaraaaap" may be normalized to "masarap".
+// Repeated letters are reduced only when the resulting
+// expression matches a recognized sentiment word.
+// Helps process informal English and Taglish feedback.
         foreach ($tokens as $index => $token) {
             if (
                 in_array($token, $positive, true) ||
@@ -222,6 +306,11 @@ function feedbackSentiment(string $post, string $keywords = ''): array
             $consumed = 1;
 
             // Check phrase-level sentiment first.
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT PHRASE POLARITY COMPUTATION
+// Checks whether consecutive tokens match a known phrase.
+// Assigns the phrase's predefined positive or negative polarity.
+// Recognized phrases are consumed as a single sentiment cue.
             foreach ($phrases as $phrase => $value) {
                 $phraseTokens = explode(' ', $phrase);
                 $length = count($phraseTokens);
@@ -239,6 +328,13 @@ function feedbackSentiment(string $post, string $keywords = ''): array
 
             // Fall back to individual sentiment words.
             if ($polarity === 0) {
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT WORD POLARITY COMPUTATION
+// Positive dictionary match = +1.
+// Negative dictionary match = -1.
+// Unrecognized word = 0.
+// Words without recognized polarity do not contribute
+// positive or negative sentiment weight.
                 $polarity = in_array($term, $positive, true)
                     ? 1
                     : (in_array($term, $negative, true) ? -1 : 0);
@@ -249,6 +345,12 @@ function feedbackSentiment(string $post, string $keywords = ''): array
                 continue;
             }
 
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT NEGATION WINDOW
+// Fixed negation search window = 3 preceding tokens.
+// Stops searching when a clause boundary is encountered.
+// Toggles negation state for each recognized negator.
+// An odd number of applicable negators reverses polarity.
             $negated = false;
 
             for (
@@ -278,9 +380,23 @@ function feedbackSentiment(string $post, string $keywords = ''): array
             }
 
             if ($negated) {
+// Sentiment analysis mathematical model
+// DEFENSE: SENTIMENT POLARITY REVERSAL
+// Formula: adjusted polarity = original polarity * -1.
+// Positive polarity becomes negative.
+// Negative polarity becomes positive.
+// Example: "not good" changes +1 into -1.
                 $polarity *= -1;
             }
 
+// Sentiment analysis mathematical model
+// DEFENSE: WEIGHTED POLARITY EQUATION
+// Formula: w_i = p_i * a_i.
+// p_i = adjusted polarity of the sentiment cue.
+// a_i = text source weight.
+// Review text weight = 1.0.
+// Keyword weight = 0.5.
+// Example: positive keyword = +1 * 0.5 = +0.5.
             $weight = $polarity * $source[2];
 
             $weights[] = $weight;
@@ -296,12 +412,23 @@ function feedbackSentiment(string $post, string $keywords = ''): array
         }
     }
 
+// Sentiment analysis mathematical model
+// DEFENSE: TOTAL POSITIVE SENTIMENT WEIGHT
+// Formula: P = sum(w_i), for w_i > 0.
+// Adds all recognized positive sentiment contributions.
+// Example: +1, +1, +0.5 produces P = 2.5.
     $positiveWeight = array_sum(
         array_filter($weights, function ($weight) {
             return $weight > 0;
         })
     );
 
+// Sentiment analysis mathematical model
+// DEFENSE: TOTAL NEGATIVE SENTIMENT WEIGHT
+// Formula: N = sum(abs(w_i)), for w_i < 0.
+// Converts negative contributions into positive magnitudes.
+// Example: -1 and -0.5 produces N = 1.5.
+// N is a magnitude used in the normalized sentiment equation.
     $negativeWeight = -array_sum(
         array_filter($weights, function ($weight) {
             return $weight < 0;
@@ -310,10 +437,39 @@ function feedbackSentiment(string $post, string $keywords = ''): array
 
     $total = $positiveWeight + $negativeWeight;
 
+// Sentiment analysis mathematical model
+// DEFENSE: NORMALIZED SENTIMENT SCORE - MAIN EQUATION
+// Formula: S = (P - N) / (P + N).
+// P = total positive sentiment weight.
+// N = total negative sentiment weight.
+//
+// Example:
+// P = 3 and N = 1.
+// S = (3 - 1) / (3 + 1).
+// S = 2 / 4 = 0.50.
+//
+// Normalization produces a score between -1 and +1.
+// This explains why whole-number polarity points
+// can produce decimal sentiment scores.
+// When P + N = 0, the score is set to zero.
+// The sentiment score is not a probability or confidence level.
     $score = $total
         ? ($positiveWeight - $negativeWeight) / $total
         : 0;
 
+// Sentiment analysis mathematical model
+// DEFENSE: MULTICLASS SENTIMENT CLASSIFICATION
+// Positive classification: S > +0.2.
+// Neutral classification: -0.2 <= S <= +0.2.
+// Negative classification: S < -0.2.
+//
+// Example: S = +0.50 -> Positive.
+// Example: S = 0.00 -> Neutral.
+// Example: S = -0.50 -> Negative.
+//
+// Thresholds are manually specified parameters.
+// They allow nearly balanced sentiments to remain neutral.
+// Thresholds have not been statistically optimized.
     $label = $score > 0.2
         ? 'positive'
         : ($score < -0.2 ? 'negative' : 'neutral');
@@ -330,6 +486,14 @@ function feedbackSentiment(string $post, string $keywords = ''): array
 
     return [
         'label' => $label,
+// Sentiment analysis mathematical model
+// DEFENSE: FINAL SENTIMENT CLASSIFICATION OUTPUT
+// Returns sentiment score rounded to five decimal places.
+// Classification occurs before rounding.
+// Includes recognized words, phrases, and polarity evidence.
+// Every automated classification requires human review.
+// Sentiment is supplementary to inventory planning.
+// It is not a numerical input to the forecasting models.
         'score' => round($score, 5),
         'needsReview' => true,
         'reason' => $reason,
@@ -403,10 +567,23 @@ function parseFeedbackGrid(array $sheets, string $today, int $hub): array
 /* =========================================
    WORD CLOUD - TEXT FREQUENCY ANALYSIS
    ========================================= */
-
+// Word Cloud
+// DEFENSE: WORD CLOUD - FREQUENCY ANALYSIS
+// Uses descriptive word-frequency analysis.
+// Normalizes customer feedback and removes stopwords.
+// Groups selected word variants into common forms.
+// Counts how frequently each retained word appears.
+// Word cloud frequency is separate from sentiment scoring.
+// The default display limit is 50 words.
 function feedbackWordCloud(iterable $reviews, int $limit = 50): array
 {
     // English and Filipino stop words.
+// Word Cloud
+// DEFENSE: WORD CLOUD STOPWORD REMOVAL
+// Removes common English and Filipino function words.
+// Examples: the, and, ang, ng, mga.
+// Helps emphasize meaningful customer feedback vocabulary.
+// This processing is used for word-frequency analysis.
     $stopWords = array_fill_keys([
         'a', 'an', 'the', 'and', 'or', 'but',
         'is', 'are', 'was', 'were', 'be', 'been',
@@ -550,6 +727,12 @@ $text = preg_replace(
             }
 
             // Step 5: Count word occurrences.
+// Word Cloud
+// DEFENSE: WORD FREQUENCY COMPUTATION
+// Formula: f(w) = number of occurrences of word w.
+// Adds one to the count every time a retained word appears.
+// Example: "masarap" appearing 10 times has frequency 10.
+// Frequency represents occurrence count, not sentiment polarity.
             $frequency[$word] =
                 ($frequency[$word] ?? 0) + 1;
 
@@ -558,6 +741,11 @@ $text = preg_replace(
     }
 
     // Rank words from most to least frequent.
+// Word Cloud
+// DEFENSE: WORD FREQUENCY RANKING
+// Sorts retained words from highest to lowest frequency.
+// Frequently mentioned terms receive higher rankings.
+// The most frequent words are selected for visualization.
     arsort($frequency, SORT_NUMERIC);
 
     $uniqueWordCount = count($frequency);
@@ -569,6 +757,10 @@ $text = preg_replace(
         true
     );
 
+// Word Cloud
+// DEFENSE: WORD CLOUD MAXIMUM FREQUENCY
+// f_max = highest frequency among retained words.
+// Serves as the reference for relative font-size scaling.
     $maximumFrequency = empty($frequency)
         ? 0
         : max($frequency);
@@ -581,6 +773,20 @@ $text = preg_replace(
         // Formula adapted from the teacher's example:
         // S(w) = 9 + 46 * f(w) / f_max
 
+// Word Cloud
+// DEFENSE: WORD CLOUD FONT SIZE MATHEMATICAL EQUATION
+// Formula: Size(w) = 9 + 46 * (f(w) / f_max).
+// f(w) = frequency of a particular word.
+// f_max = highest word frequency.
+//
+// Example:
+// f(w) = 10 and f_max = 20.
+// Size(w) = 9 + 46 * (10/20).
+// Size(w) = 32.
+//
+// The most frequent word receives a font-size value of 55.
+// Larger words indicate greater occurrence frequency.
+// Larger words do not necessarily indicate positive sentiment.
         $fontSize = $maximumFrequency > 0
             ? 9 + 46 * ($count / $maximumFrequency)
             : 9;

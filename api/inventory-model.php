@@ -21,6 +21,15 @@ function inventoryGrams($value, bool $allowZero = true): int
     return $grams;
 }
 
+// Available inventory mathematical model
+// DEFENSE: AVAILABLE INVENTORY - MATHEMATICAL MODEL
+// Formula: Closing inventory = physical stock count
+// + restocks - spoilage +/- adjustments - recorded sales.
+//
+// Uses the latest verified physical stock count.
+// Accounts for inventory movements and actual sales.
+// Missing sales records are not automatically treated as zero.
+// Available inventory becomes an input to prescriptive analytics.
 function inventoryBalance(array $counts, array $movements, array $sales, string $asOf): array
 {
     $latest = null;
@@ -37,10 +46,23 @@ function inventoryBalance(array $counts, array $movements, array $sales, string 
         $start = $start->modify('+1 day');
     }
     $startDate = $start->format('Y-m-d');
+
+// Initial physical stock quantity
+// DEFENSE: INITIAL INVENTORY BALANCE
+// Starts with the latest verified physical inventory count.
+// Converts the recorded stock quantity from kg to grams.
+// This is the starting value for inventory reconciliation.
     $grams = (int) round((float) $latest['quantity_on_hand'] * 1000);
     foreach ($movements as $movement) {
         $date = substr($movement['movement_at'], 0, 10);
         if ($date >= $startDate && $date <= $asOf && in_array($movement['movement_type'], ['restock','spoilage','adjustment'], true)) {
+// Inventory movement computation
+// DEFENSE: INVENTORY MOVEMENT COMPUTATION
+// Updated stock = previous stock + signed inventory movement.
+// Restocking increases available inventory.
+// Spoilage decreases available inventory when recorded as negative.
+// Adjustments may increase or decrease available inventory.
+// Movement quantities are converted to grams.
             $grams += (int) round((float) $movement['quantity_change'] * 1000);
         }
     }
@@ -57,9 +79,21 @@ function inventoryBalance(array $counts, array $movements, array $sales, string 
             $missing++;
             $firstMissing = $firstMissing ?? $key;
         } else {
+// Sales deduction computation
+// DEFENSE: INVENTORY SALES DEDUCTION
+// Remaining stock = existing stock - actual sales quantity.
+// Every observed daily sale reduces available inventory.
+// Zero recorded sales do not change the inventory balance.
+// Missing sales records are tracked separately.
             $grams -= (int) round((float) $sale['quantity'] * 1000);
         }
     }
+// Final closing inventory
+// DEFENSE: FINAL AVAILABLE CLOSING INVENTORY
+// Inventory balance is considered complete only when
+// all required daily sales observations are available.
+// Final kilograms = calculated grams / 1000.
+// Unknown inventory prevents unreliable replenishment advice.
     $complete = $missing === 0;
     $reason = $missing ? "$missing day(s) of sales are missing, starting $firstMissing. Import actual sales, including zero-sale days, or record a new physical count." : ($grams < 0 ? 'Stock is negative. Verify restocks, losses and sales or record a new physical count.' : 'Calculated from the latest verified count and recorded transactions.');
     return ['kg' => $complete ? $grams / 1000 : null, 'knownBalanceKg' => $grams / 1000, 'complete' => $complete, 'missingDays' => $missing, 'firstMissingDate' => $firstMissing, 'count' => ['id' => (int) $latest['id'], 'date' => $latest['snapshot_date'], 'timing' => $latest['count_timing'], 'kg' => (float) $latest['quantity_on_hand']], 'reason' => $reason];

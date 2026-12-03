@@ -33,6 +33,19 @@ function PlanningForm({ run, stock, asOf, today }) {
     return <p className="recommendation-callout">{reason}</p>;
   }
 
+// Order-Up-To Inventory Model
+  // DEFENSE: DEFAULT REPLENISHMENT MODEL SETTINGS
+// Lead time = 0 days.
+// Review period = selected 7, 14, or 28 days.
+// Safety stock = user-defined, initially zero.
+// Minimum stock = 0 kg.
+// Supplier order increment = 1 kg.
+// Confirmed incoming stock = 0 kg.
+// Reserved stock = 0 kg.
+// Storage capacity is unspecified by default.
+//
+// These settings simplify the general Order-Up-To model:
+// Q = ceil(max(0, D_H + SS - I)).
   const inputs = {
     leadDays: '0',
     reviewDays: coverageDays,
@@ -44,6 +57,14 @@ function PlanningForm({ run, stock, asOf, today }) {
     capacityKg: '',
   };
 
+// Order-Up-To Inventory Model
+  // DEFENSE: PRESCRIPTIVE ANALYTICS EXECUTION
+// Passes the saved forecast, current inventory,
+// inventory reference date, and planning parameters
+// to the actual replenishment computation function.
+// The mathematical calculation is implemented in
+// src/data/recommendationData.js.
+// This component presents the calculated recommendation.
   const result = calculateReplenishment(
     run,
     stock,

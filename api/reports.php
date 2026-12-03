@@ -61,6 +61,12 @@ try {
         if ($sale['quantity'] !== null) {
             $days[$date]['actual'] += (float) $sale['quantity'];
             $days[$date]['actual_count']++;
+// Descriptive Analysis
+            // DEFENSE: TOTAL SALES QUANTITY
+// Formula: Q_total = sum(q_i).
+// q_i = recorded sales quantity for an observation.
+// Aggregates sales within the selected report filters.
+// Represents physical sales quantity, not monetary revenue.
             $quantityTotal += (float) $sale['quantity'];
         } else {
             $missingCount++;
@@ -68,7 +74,18 @@ try {
         if ($sale['revenue'] !== null) {
             $days[$date]['sales'] += (float) $sale['revenue'];
             $days[$date]['revenue_count']++;
+// Descriptive Analysis
+// DEFENSE: PRODUCT REVENUE CONTRIBUTION
+// Aggregates each product's recorded revenue.
+// Product revenue = sum of revenue for that product.
+// Provides the numerical basis for product revenue comparison.
             $shares[$sale['product_id']] += (float) $sale['revenue'];
+// Descriptive Analysis
+// DEFENSE: TOTAL SALES REVENUE
+// Formula: Revenue_total = sum(revenue_i).
+// Adds recorded revenue within the selected reporting period.
+// Uses available revenue records.
+// Revenue is expressed in Philippine pesos.
             $revenueTotal += (float) $sale['revenue'];
         }
     }
@@ -102,6 +119,12 @@ try {
             if (!isset($days[$date])) {
                 $days[$date] = ['actual' => null, 'forecast' => null, 'sales' => null, 'actual_count' => 0, 'revenue_count' => 0, 'forecast_count' => 0];
             }
+// Descriptive Analysis
+// DEFENSE: COMBINED DAILY FORECASTED DEMAND
+// Formula: Combined forecast = sum of product forecasts.
+// Aggregates saved daily predictions across selected products.
+// Retrieves predictions rather than fitting new models here.
+// Used in the Actual vs Expected Demand report.
             $days[$date]['forecast'] = ($days[$date]['forecast'] ?? 0) + (float) $value['predicted_quantity'];
             $days[$date]['forecast_count']++;
         }
