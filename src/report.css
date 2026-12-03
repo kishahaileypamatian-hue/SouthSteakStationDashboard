@@ -8,7 +8,25 @@
 .report-icon-button,.report-logout{height:34px;border:1px solid #111;background:transparent;border-radius:5px;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .report-icon-button{width:34px;padding:5px}.report-icon-button svg{width:23px;height:23px}.refresh-button{border-radius:50%}
 .report-logout{padding:0 13px;font-family:Georgia,serif;font-size:10px;background:#b42318;border-color:#8c1f15;color:#fff;font-weight:700}.report-icon-button:hover{background:#f0e7c7}.report-logout:hover{background:#cf2f24;border-color:#a1261b}.report-icon-button:disabled{opacity:.5;cursor:wait}
-.date-control{position:relative}.date-range-panel{position:absolute;right:0;top:43px;z-index:5;width:245px;background:#fff;border:1px solid #cb9b35;border-radius:8px;padding:16px;margin:0;box-shadow:0 5px 18px #0002}
+
+.date-control {
+    position: relative;
+}
+
+.date-range-panel {
+    position: absolute;
+    right: 0;
+    top: 43px;
+    z-index: 25;
+    width: 245px;
+    background: #fff;
+    border: 1px solid #cb9b35;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 0;
+    box-shadow: 0 5px 18px #0002;
+}
+
 .date-range-panel label{display:block;font-size:12px;margin-bottom:12px}.date-range-panel input{display:block;width:100%;margin-top:5px;border:1px solid #aaa;padding:7px}.date-range-panel button{background:#cb9b35;border:0;border-radius:5px;padding:8px 14px;font-size:12px}.date-range-panel p{font-size:12px;color:#ae1919}
 .report-panel{min-width:0;background:#fff;border:1px solid #ffac7e;border-radius:12px;padding:12px 14px 4px}
 .chart-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.chart-heading h2{text-transform:uppercase;font-family:Arial,sans-serif;font-size:18px;line-height:1.25;margin:0;font-weight:700}
