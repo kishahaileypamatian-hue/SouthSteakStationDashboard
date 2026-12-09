@@ -2,6 +2,7 @@ import ForecastComputations from './ForecastComputations';
 import { useEffect, useState, useRef } from 'react';
 import { generateForecasts, loadForecasts } from './data/forecastData';
 import './forecast.css';
+import InterpretationGuide from './InterpretationGuide';
 
 const quantity = value => Number(value).toLocaleString('en-PH', {
   minimumFractionDigits: 0,
@@ -324,20 +325,89 @@ function ModelComparison({ run, latestSaleDate }) {
           <p>No retrospective evaluation results available.</p>
         )}
 
-        <p className="forecast-note">
-          Lower error values indicate better forecasting
-          performance. Model selection prioritizes 28-day
-          total validation WAPE. Positive bias indicates
-          overforecasting, while negative bias indicates
-          underforecasting. Bias closer to zero is preferred.
-          MAPE excludes zero-demand observations.
-        </p>
+
+<InterpretationGuide
+  title="Understanding the evaluation metrics"
+  purpose="Assess forecasting reliability before using predicted demand for inventory replenishment."
+>
+  <ul>
+    <li>
+      <strong>28-Day Total WAPE:</strong> Measures
+      cumulative forecasting error relative to total
+      actual sales across the evaluated 28-day periods.
+      This is the primary metric for model selection
+      when measured during validation.
+    </li>
+
+    <li>
+      <strong>Daily WAPE:</strong> Measures accumulated
+      absolute daily forecasting errors relative to
+      total actual sales.
+    </li>
+
+    <li>
+      <strong>Daily MAE:</strong> Measures the average
+      absolute difference between actual and
+      forecasted daily quantities.
+    </li>
+
+    <li>
+      <strong>Daily RMSE:</strong> Measures daily
+      forecasting error while giving greater weight
+      to larger errors.
+    </li>
+
+    <li>
+      <strong>Daily MAPE:</strong> Measures average
+      absolute percentage error across days with
+      nonzero actual sales.
+    </li>
+
+    <li>
+      <strong>Forecast Bias:</strong> Positive values
+      indicate overall overforecasting, while negative
+      values indicate overall underforecasting.
+      Values closer to zero are preferred.
+    </li>
+  </ul>
+
+  <p>
+    Lower error values indicate better forecasting
+    performance. WAPE and MAPE can exceed 100%.
+    These metrics measure error, not accuracy.
+  </p>
+</InterpretationGuide>
+
       </div>
     )}
 
     {activeTab === 'comparison' && (
       <>
         <h3>Forecasting Model Comparison</h3>
+
+<InterpretationGuide
+  title="Understanding model selection"
+  purpose="Identify the forecasting configuration with the most suitable historical performance for each product."
+>
+  <p>
+    This table compares eligible forecasting models
+    and training configurations using historical
+    validation results.
+  </p>
+
+  <p>
+    Models are ranked primarily according to their
+    28-day total validation WAPE. Lower values
+    indicate smaller cumulative forecasting errors.
+    Daily MAE is used to resolve ties.
+  </p>
+
+  <p>
+    The selected model is evaluated separately
+    during retrospective testing to assess its
+    performance beyond the model selection period.
+  </p>
+</InterpretationGuide>
 
         {!candidates.length && (
           <p>No saved model comparison results available.</p>

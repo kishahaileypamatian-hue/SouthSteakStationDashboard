@@ -5,6 +5,7 @@ import SentimentCharts from './SentimentCharts';
 import FeedbackWordCloud from './FeedbackWordCloud';
 import SectionNavigation from './SectionNavigation';
 import './sentiment.css';
+import InterpretationGuide from './InterpretationGuide';
 
 function MoodFace({ type, selected, onClick }) {
 const palette = {
@@ -134,7 +135,30 @@ export default function SentimentPage() {
   {data?.canEdit && <button type="button" className="feedback-primary" aria-expanded={importOpen} onClick={() => setImportOpen(!importOpen)}>{importOpen ? 'Close import' : 'Import Feedback'}</button>}{data?.canEdit && importOpen && <FeedbackImport onSaved={saved}/>}<p role="status">{loading ? 'Loading saved feedback…' : `${total} matching feedback entries`}</p>{data && <><div
   id="sentiment-overview"
   className="sentiment-card quick-link-section"
-><div className="sentiment-row">{['negative','neutral','positive'].map(type => <div className="sentiment-item" key={type}><MoodFace type={type} selected={filters.sentiment === type} onClick={() => change({ sentiment: filters.sentiment === type ? 'all' : type })}/><span>{labelText(type)}</span><strong>{data.summary[type]} · {total ? (data.summary[type] / total * 100).toFixed(1) : '0.0'}%</strong></div>)}</div>{filters.sentiment !== 'all' && <div className="sentiment-scale"><div className="sentiment-track"/><div className={`sentiment-indicator sentiment-indicator-${filters.sentiment}`}/></div>}<button type="button" className="feedback-show-all" onClick={() => change({ sentiment: 'all' })}>Show all sentiments</button></div><div className="feedback-report-controls"><form onSubmit={event => { event.preventDefault(); change({ search: search.trim() }); }}><label>Search feedback<input type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Customer, keyword or post"/></label><button type="submit">Search</button></form><label className="feedback-check"><input type="checkbox" checked={filters.pending === '1'} onChange={event => change({ pending: event.target.checked ? '1' : '0' })}/>Unverified results only</label></div>
+><div className="sentiment-row">{['negative','neutral','positive'].map(type => <div className="sentiment-item" key={type}><MoodFace type={type} selected={filters.sentiment === type} onClick={() => change({ sentiment: filters.sentiment === type ? 'all' : type })}/><span>{labelText(type)}</span><strong>{data.summary[type]} · {total ? (data.summary[type] / total * 100).toFixed(1) : '0.0'}%</strong></div>)}</div>{filters.sentiment !== 'all' && <div className="sentiment-scale"><div className="sentiment-track"/><div className={`sentiment-indicator sentiment-indicator-${filters.sentiment}`}/></div>}<button type="button" className="feedback-show-all" onClick={() => change({ sentiment: 'all' })}>Show all sentiments</button>
+<InterpretationGuide
+  title="Understanding sentiment distribution"
+  purpose="Monitor customer perceptions and identify feedback that may require further attention."
+>
+  <p>
+    The displayed counts indicate the number of
+    customer reviews classified as positive,
+    neutral, or negative.
+  </p>
+
+  <p>
+    Each percentage represents the proportion of
+    matching feedback records belonging to the
+    corresponding sentiment category.
+  </p>
+
+  <p>
+    These percentages describe the available feedback
+    dataset and should not be interpreted as the
+    satisfaction rate of all customers.
+  </p>
+</InterpretationGuide>
+</div><div className="feedback-report-controls"><form onSubmit={event => { event.preventDefault(); change({ search: search.trim() }); }}><label>Search feedback<input type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Customer, keyword or post"/></label><button type="submit">Search</button></form><label className="feedback-check"><input type="checkbox" checked={filters.pending === '1'} onChange={event => change({ pending: event.target.checked ? '1' : '0' })}/>Unverified results only</label></div>
   <div
   id="sentiment-history"
   className="quick-link-section"
@@ -153,6 +177,32 @@ export default function SentimentPage() {
       Frequently occurring words grouped by
       customer feedback sentiment classification.
     </p>
+
+
+<InterpretationGuide
+  title="Understanding word frequency"
+  purpose="Identify recurring customer feedback topics and potential areas for product or service improvement."
+>
+  <p>
+    Customer reviews are grouped by their overall
+    sentiment classification before word frequencies
+    are calculated independently for each category.
+  </p>
+
+  <p>
+    Larger words represent higher occurrence
+    frequencies within the corresponding group.
+    Word size does not indicate sentiment strength
+    or classification confidence.
+  </p>
+
+  <p>
+    Words should be interpreted together with the
+    original customer reviews to understand
+    their context.
+  </p>
+</InterpretationGuide>
+
   </div>
 
   <div className="sentiment-wordcloud-grid">

@@ -6,6 +6,7 @@ import { STOCK_PRODUCTS, loadLatestStocksData, recordInventory } from './data/st
 import './report.css';
 import './stocks.css';
 import './inventory-entry.css';
+import InterpretationGuide from './InterpretationGuide';
 
 const kg = value => Number(value).toLocaleString(undefined, { maximumFractionDigits: 3 });
 const timingLabel = value => value === 'before_opening' ? 'Before opening' : 'After closing';
@@ -15,14 +16,55 @@ function StockCard({ item }) {
   return <section className="report-panel stock-card"><h2>{item.label}<br/>Stock as of closing</h2><p className="stock-value">{item.kg === null ? '—' : `${kg(item.kg)} kg`}</p><p className="stock-comparison">{item.reason}</p>{item.count && <p className="stock-count-reference">Physical count: {kg(item.count.kg)} kg · {item.count.date} · {timingLabel(item.count.timing)}</p>}{!item.complete && item.knownBalanceKg !== null && <p className="stock-count-reference">Known transactions only: {kg(item.knownBalanceKg)} kg. This is incomplete.</p>}</section>;
 }
 
-function StockChartPanel({ id, title, className, children }) {
+
+const stockInterpretations = {
+  'Total Available Stock': {
+    description:
+      'Displays the combined available inventory of the selected products in kilograms. Each segment represents the contribution of a product to total available stock.',
+    purpose:
+      'Monitor inventory distribution and identify products that may require replenishment.'
+  },
+
+  'Closing Stock Balance': {
+    description:
+      'Displays calculated closing inventory based on verified physical counts, recorded sales, restocks, losses, and stock adjustments. Missing balances indicate unavailable or incomplete inventory records rather than zero stock.',
+    purpose:
+      'Monitor changes in available inventory and identify periods of potential stock shortages.'
+  }
+};
+
+function StockChartPanel({
+  id,
+  title,
+  className,
+  children
+}) {
+  const interpretation = stockInterpretations[title];
+
   return (
-    <section id={id} className={`report-panel ${className} quick-link-section`} aria-label={title}>
-      <div className="chart-heading"><h2>{title}</h2></div>
+    <section
+      id={id}
+      className={`report-panel ${className} quick-link-section`}
+      aria-label={title}
+    >
+      <div className="chart-heading">
+        <h2>{title}</h2>
+      </div>
+
       {children}
+
+      {interpretation && (
+        <InterpretationGuide
+          title="How to interpret this visualization"
+          purpose={interpretation.purpose}
+        >
+          <p>{interpretation.description}</p>
+        </InterpretationGuide>
+      )}
     </section>
   );
 }
+
 
 function StockTotal({ cards }) {
   const reliable = cards.length > 0 && cards.every(item => item.complete && item.kg >= 0);

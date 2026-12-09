@@ -14,6 +14,8 @@ import {
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import { dateLabel } from './data/dashboardData';
 import { demandChartData } from './data/demandChartData';
+import InterpretationGuide from './InterpretationGuide';
+
 
 ChartJS.register(
   CategoryScale,
@@ -36,9 +38,88 @@ const lineOptions = {
 };
 const dataset = (label, color, data) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6, tension: 0.3 });
 
-export function ChartPanel({ title, indicator, children, className = '' }) {
-  return <section className={`report-panel ${className}`} aria-label={title}><div className="chart-heading"><h2>{title}</h2>{indicator && <span className="forecast-badge">{indicator}</span>}</div>{children}</section>;
+
+const chartInterpretations = {
+  'Daily Sales Revenue': {
+    description:
+      'Displays recorded daily sales revenue in Philippine pesos. Higher points indicate greater recorded revenue, while lower points indicate reduced revenue.',
+    purpose:
+      'Monitor sales performance and identify periods of higher or lower revenue.'
+  },
+
+  'Sales Share by Product': {
+    description:
+      'Displays the contribution of each product to total recorded sales revenue. Larger segments represent a greater proportion of total revenue.',
+    purpose:
+      'Identify which products contribute more to overall sales revenue.'
+  },
+
+  'Yearly Sales Comparison': {
+    description:
+      'Compares annual sales quantities or revenue across products, depending on the selected metric. Higher bars indicate greater recorded sales. Incomplete years should be interpreted cautiously.',
+    purpose:
+      'Identify long-term sales trends and reassess inventory purchasing requirements.'
+  },
+
+  'Monthly Sales Comparison': {
+    description:
+      'Compares monthly sales quantities or revenue for the selected year. Differences between months may indicate seasonal patterns or changes in sales activity.',
+    purpose:
+      'Identify periods of higher or lower sales and prepare inventory accordingly.'
+  },
+
+  'Actual Sales vs Expected Demand': {
+    description:
+      'Displays recorded historical sales and forecasted sales quantities used as estimates of expected demand. Forecasted values are estimates and do not guarantee future sales.',
+    purpose:
+      'Anticipate future inventory requirements using historical sales patterns and forecasted demand.'
+  },
+
+  'Descriptive Sales Insights': {
+    description:
+      'Summarizes historical sales performance, including the best-selling product, highest-selling year, overall percentage changes, and recent year-over-year changes. Annual comparisons use complete yearly records.',
+    purpose:
+      'Understand historical product performance and support data-driven purchasing decisions.'
+  }
+};
+
+export function ChartPanel({
+  title,
+  indicator,
+  children,
+  className = ''
+}) {
+  const interpretation = chartInterpretations[title];
+
+  return (
+    <section
+      className={`report-panel ${className}`}
+      aria-label={title}
+    >
+      <div className="chart-heading">
+        <h2>{title}</h2>
+
+        {indicator && (
+          <span className="forecast-badge">
+            {indicator}
+          </span>
+        )}
+      </div>
+
+      {children}
+
+      {interpretation && (
+        <InterpretationGuide
+          title="How to interpret this visualization"
+          purpose={interpretation.purpose}
+        >
+          <p>{interpretation.description}</p>
+        </InterpretationGuide>
+      )}
+    </section>
+  );
 }
+
 
 function aggregateWeeklyDemand(rows, datasets) {
   if (!rows.length) {

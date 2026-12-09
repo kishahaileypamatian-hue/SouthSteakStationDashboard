@@ -8,6 +8,7 @@ import {
     Legend
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
+import InterpretationGuide from './InterpretationGuide';
 
 ChartJS.register(
     CategoryScale,
@@ -85,6 +86,7 @@ const chartOptions = {
     }
 };
 
+
 export default function SentimentCharts({ historical }) {
     const yearly = historical?.yearly ?? [];
     const years = yearly.map(record => record.year);
@@ -105,7 +107,6 @@ export default function SentimentCharts({ historical }) {
             <div className="sentiment-history-panel">
                 <h3>Yearly Sentiment Distribution</h3>
 
-
                 <div className="sentiment-history-chart">
                     <Bar
                         data={chartData(
@@ -115,8 +116,28 @@ export default function SentimentCharts({ historical }) {
                         options={chartOptions}
                     />
                 </div>
-            </div>
 
+                {/* Visualization Interpretation Guide */}
+
+                <InterpretationGuide
+                    title="How to interpret this chart"
+                    purpose="Monitor changes in recorded customer feedback over time."
+                >
+                    <p>
+                        This chart compares the number of positive,
+                        neutral, and negative customer reviews
+                        across years.
+                    </p>
+
+                    <p>
+                        Higher bars indicate more recorded reviews
+                        in the corresponding sentiment category.
+                        Differences in feedback volume should be
+                        considered when comparing years.
+                    </p>
+                </InterpretationGuide>
+
+            </div>
         </section>
     );
 }
