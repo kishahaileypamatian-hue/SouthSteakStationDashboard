@@ -7,6 +7,7 @@ import {
   saveProductPrice
 } from './data/importData';
 import SectionNavigation from './SectionNavigation';
+import ManualSalesForm from './ManualSalesForm';
 import './import.css';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -14,6 +15,8 @@ const number = value => Number(value).toLocaleString('en-PH', { maximumFractionD
 const money = value => Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
 
 export default function ImportDataPage() {
+  const [activeTab, setActiveTab] = useState('import');
+  const [manualBusy, setManualBusy] = useState(false);
   const [settings, setSettings] = useState(null);
   const [product, setProduct] = useState('ribeye');
   const [importType, setImportType] = useState('new');
@@ -175,6 +178,43 @@ export default function ImportDataPage() {
   return <section className="sales-import">
     <header className="import-heading"><div><h1>Import Data</h1><p>Daily steak sales · Sucat hub</p></div>
     </header>
+
+
+<div
+  className="import-subtabs"
+  aria-label="Sales entry method"
+>
+  <button
+    type="button"
+    className={`import-tab ${
+      activeTab === 'import' ? 'active' : ''
+    }`}
+    aria-pressed={activeTab === 'import'}
+    disabled={!!busy || manualBusy}
+    onClick={() => setActiveTab('import')}
+  >
+    Import Sales
+  </button>
+
+  <button
+    type="button"
+    className={`import-tab ${
+      activeTab === 'manual' ? 'active' : ''
+    }`}
+    aria-pressed={activeTab === 'manual'}
+    disabled={!!busy || manualBusy}
+    onClick={() => setActiveTab('manual')}
+  >
+    Manual Recording
+  </button>
+</div>
+
+{activeTab === 'manual' && (
+  <ManualSalesForm
+    onBusyChange={setManualBusy}
+  />
+)}
+<div hidden={activeTab !== 'import'}>
     {settings && (
   <SectionNavigation sections={importSections}/>
 )}
@@ -536,7 +576,7 @@ export default function ImportDataPage() {
   role="status"
 ><h2>{result.alreadyImported ? 'Already imported' : 'Import complete'}</h2><p>{result.message}</p>{result.summary && <p>{number(result.summary.newRecords)} records added · {number(result.summary.newQuantityKg)} kg · {money(result.summary.newRevenuePhp)}</p>}<Link to="/dashboard">View Sales Report</Link></div>}
     </>}
-
+</div>
     {showPriceModal && (
   <div className="price-modal-overlay">
     <div className="price-modal">

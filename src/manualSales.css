@@ -1,0 +1,157 @@
+
+/* Import Data subtabs */
+
+.import-subtabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #ded2c6;
+  margin-bottom: 24px;
+}
+
+.sales-import .import-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #807269;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.sales-import .import-tab:hover {
+  color: #681c25;
+  background: #f7efe4;
+}
+
+.sales-import .import-tab.active {
+  color: #681c25;
+  border-bottom-color: #681c25;
+  font-weight: 700;
+}
+
+/* Manual sales recording */
+
+.manual-sales {
+  width: 100%;
+}
+
+.manual-description {
+  color: #78665b;
+  margin: 0;
+}
+
+.manual-sales input[type="date"],
+.manual-sales input[type="number"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #c8bcb0;
+  border-radius: 5px;
+  background: white;
+  color: #30201d;
+  font: inherit;
+}
+
+.manual-sales input[type="date"] {
+  max-width: 480px;
+  margin-top: 10px;
+}
+
+.manual-sales input:focus {
+  outline: 2px solid #c5a3a6;
+  border-color: #681c25;
+}
+
+.manual-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.manual-product-card {
+  padding: 20px;
+  border: 1px solid #ded2c6;
+  border-radius: 8px;
+  background: #fffdf9;
+}
+
+.manual-product-card strong {
+  display: block;
+  color: #681c25;
+  margin-bottom: 12px;
+}
+
+.manual-quantity-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.manual-quantity-field > span {
+  color: #78665b;
+  font-weight: 600;
+}
+
+.manual-sales-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px;
+  background: #f3ebdf;
+  border: 1px solid #e4d7c7;
+  border-radius: 8px;
+}
+
+.manual-sales-total strong {
+  color: #681c25;
+  font-size: 25px;
+}
+
+.manual-sales-note {
+  padding: 12px 15px;
+  background: #faf3e8;
+  border-left: 3px solid #b3936c;
+  color: #78634e;
+  font-size: 13px;
+  margin: 0;
+}
+
+.manual-sales-error {
+  padding: 12px;
+  background: #fff0f0;
+  color: #78232b;
+  border: 1px solid #e3b1b5;
+  border-radius: 6px;
+}
+
+@media (max-width: 650px) {
+  .import-subtabs {
+    gap: 8px;
+  }
+
+  .sales-import .import-tab {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+
+  .manual-product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .manual-product-card {
+    padding: 15px;
+  }
+
+  .manual-sales-total strong {
+    font-size: 20px;
+  }
+}

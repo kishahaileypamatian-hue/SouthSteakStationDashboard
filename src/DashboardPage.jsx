@@ -10,6 +10,7 @@ import {
 } from './ReportCharts';
 import ReportToolbar from './ReportToolbar';
 import ForecastPanel from './ForecastPanel';
+import PrintableSalesReport from './PrintableSalesReport';
 import SectionNavigation from './SectionNavigation';
 import { forecastDisplayRange } from './data/forecastData';
 import './report.css';
@@ -118,6 +119,14 @@ export default function DashboardPage() {
 
   return (
     <div className="weekly-report">
+
+      {!loading && data && (
+  <PrintableSalesReport
+    data={data}
+    product={product}
+    range={displayedRange}
+  />
+)}
 
       {/* Report Header */}
 

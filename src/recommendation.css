@@ -171,3 +171,28 @@
     padding: 12px;
   }
 }
+
+.recommendation-explanation {
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(104, 28, 37, 0.15);
+  border-radius: 8px;
+}
+
+.recommendation-explanation h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #681c25;
+}
+
+.recommendation-explanation p {
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.recommendation-explanation b {
+  font-weight: 700;
+}

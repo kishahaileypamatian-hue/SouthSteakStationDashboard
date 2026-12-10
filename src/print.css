@@ -1,0 +1,499 @@
+/* PRINT BUTTON */
+
+.report-print-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  min-height: 36px;
+  background: #681c25;
+  color: #ffffff;
+  border: 1px solid #681c25;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.report-print-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.report-print-button:hover {
+  background: #50141c;
+}
+
+.report-print-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.print-report-header,
+.print-report-meta,
+.print-only {
+  display: none;
+}
+
+
+/* PRINT PREVIEW AND PDF LAYOUT */
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Remove application navigation and controls */
+
+  .app-sidebar,
+  .account-sidebar,
+  .mobile-navigation,
+  .section-navigation,
+  .report-controls,
+  .sentiment-controls,
+  .report-print-button,
+  .import-data-wrapper,
+  .inventory-entry,
+  .recommendation-links,
+  .feedback-import,
+  .feedback-primary,
+  .feedback-report-controls,
+  .feedback-pagination button,
+  .feedback-review,
+  .product-info-overlay,
+  .replenishment-settings,
+  .historical-chart-toolbar,
+  .demand-view-toggle,
+  .stock-latest-button,
+  .no-print,
+  button:not(.sentiment-face) {
+    display: none !important;
+  }
+
+  /* Reset application layout */
+
+  .dashboard-shell,
+  .dashboard-frame,
+  .dashboard-content {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .weekly-report,
+  .sentiment-page {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #222222 !important;
+    font-size: 11px;
+  }
+
+  /* Professional report heading */
+
+  .print-report-header,
+  .print-report-meta,
+  .print-only {
+    display: block !important;
+  }
+
+  .print-report-header {
+    text-align: center;
+    border-bottom: 2px solid #681c25;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .print-report-header h2 {
+    color: #681c25 !important;
+    font-size: 23px !important;
+    letter-spacing: 1px;
+    margin: 0 0 5px;
+  }
+
+  .print-report-header p {
+    font-size: 11px;
+    margin: 0;
+  }
+
+  .report-toolbar,
+  .sentiment-header {
+    display: block !important;
+    margin-bottom: 18px !important;
+  }
+
+  .report-toolbar h1,
+  .sentiment-header h1 {
+    font-size: 19px !important;
+    text-align: center;
+    margin: 10px 0 !important;
+  }
+
+  .print-report-meta {
+    border-bottom: 1px solid #dddddd;
+    padding: 10px 0;
+    margin-bottom: 12px;
+  }
+
+  .print-report-meta p {
+    font-size: 10px;
+    margin: 4px 0;
+  }
+
+  /* Report sections */
+
+  .report-panel,
+  .historical-sales-panel,
+  .sales-insights-panel,
+  .demand-forecast-block,
+  .recommendation-product-report,
+  .product-information {
+    box-shadow: none !important;
+    border: 1px solid #cccccc !important;
+    border-radius: 5px !important;
+    margin-bottom: 14px !important;
+    padding: 12px !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Keep charts and summary cards together */
+
+  .stock-card,
+  .stock-total,
+  .planning-result,
+  .sales-insight-card,
+  .sales-metrics section,
+  .product-info-card,
+  .line-chart,
+  .sales-chart,
+  .share-chart,
+  .historical-bar-chart,
+  .inventory-chart {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .report-bottom,
+  .stocks-grid,
+  .historical-sales-section {
+    display: block !important;
+  }
+
+  .stock-cards,
+  .sales-metrics,
+  .product-info-grid,
+  .sales-insight-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  /* Chart sizing */
+
+  canvas {
+    max-width: 100% !important;
+  }
+
+  .line-chart,
+  .sales-chart,
+  .historical-bar-chart,
+  .inventory-chart {
+    height: 240px !important;
+  }
+
+  .share-chart {
+    height: 190px !important;
+  }
+
+  /* Allow long tables to span multiple pages */
+
+  .inventory-table,
+  .feedback-scroll,
+  .sentiment-table-wrap,
+  .forecast-table-wrap,
+  .forecast-detail-table,
+  .restock-scroll {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9px !important;
+  }
+
+  th,
+  td {
+    padding: 7px !important;
+    overflow-wrap: anywhere;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Preserve planning information */
+
+  .planning-fields select {
+    border: none !important;
+    background: transparent !important;
+    appearance: none;
+    color: #222222 !important;
+  }
+
+  .planning-result {
+    padding: 14px !important;
+  }
+
+  .recommendation-explanation {
+    break-inside: avoid;
+    font-size: 11px !important;
+  }
+
+  .quick-link-section {
+    scroll-margin-top: 0 !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}
+
+/* =========================================
+   FORMAL BUSINESS REPORT TEMPLATE
+   ========================================= */
+
+.formal-print-report {
+  display: none;
+}
+
+@media print {
+
+  /* Print only the dedicated document */
+
+  .weekly-report:has(> .formal-print-report)
+    > :not(.formal-print-report),
+
+  .sentiment-page:has(> .formal-print-report)
+    > :not(.formal-print-report) {
+    display: none !important;
+  }
+
+  .formal-print-report {
+    display: block !important;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #222222;
+    font-family: Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+
+  /* Business report heading */
+
+  .formal-report-header {
+    text-align: center;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #681c25;
+  }
+
+  .formal-report-header h1 {
+    margin: 0 0 4px !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 20pt !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #681c25 !important;
+  }
+
+  .formal-report-header p {
+    margin: 0;
+    font-size: 9pt;
+    color: #555555;
+  }
+
+  .formal-report-header h2 {
+    margin: 12px 0 0 !important;
+    font-size: 13pt !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #222222 !important;
+  }
+
+  /* Report details */
+
+  .formal-report-meta {
+    margin-bottom: 18px;
+  }
+
+  .formal-report-meta p {
+    margin: 3px 0;
+    font-size: 9pt;
+  }
+
+  /* Report sections */
+
+  .formal-report-section {
+    margin: 0 0 18px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .formal-report-section h3 {
+    margin: 0 0 8px !important;
+    font-size: 11pt !important;
+    font-weight: 700;
+    color: #681c25 !important;
+    break-after: avoid;
+  }
+
+  .formal-report-section p {
+    margin: 6px 0;
+    font-size: 10pt;
+    line-height: 1.5;
+    orphans: 2;
+    widows: 2;
+  }
+
+  /* Compact report tables */
+
+  .formal-print-report table {
+    width: 100% !important;
+    border-collapse: collapse;
+    font-size: 9pt !important;
+    margin-bottom: 10px;
+  }
+
+  .formal-print-report th,
+  .formal-print-report td {
+    border: 1px solid #cccccc;
+    padding: 7px 9px !important;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .formal-print-report th {
+    background: #f1e8e5 !important;
+    color: #681c25 !important;
+    font-weight: 700;
+  }
+
+  .formal-print-report thead {
+    display: table-header-group;
+  }
+
+  .formal-print-report tr {
+    break-inside: avoid;
+  }
+
+  .formal-report-total td {
+    background: #f5f5f5 !important;
+    font-weight: 700;
+  }
+
+  /* Footer */
+
+  .formal-report-footer {
+    margin-top: 24px;
+    padding-top: 10px;
+    border-top: 1px solid #cccccc;
+    text-align: center;
+    break-inside: avoid;
+  }
+
+  .formal-report-footer p {
+    margin: 2px 0;
+    font-size: 8pt;
+    color: #777777;
+  }
+}
+
+@media print {
+
+  .formal-print-report {
+    font-size: 10pt !important;
+    line-height: 1.4 !important;
+  }
+
+  .formal-report-header {
+    padding-bottom: 10px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .formal-report-meta {
+    margin-bottom: 12px !important;
+  }
+
+  .formal-report-section {
+    margin-bottom: 12px !important;
+  }
+
+  .formal-report-section p {
+    margin: 5px 0 !important;
+    font-size: 9.5pt !important;
+  }
+
+  .formal-print-report th,
+  .formal-print-report td {
+    padding: 5px 8px !important;
+  }
+
+  .formal-print-report table {
+    margin-bottom: 8px !important;
+  }
+
+  .formal-report-footer {
+    margin-top: 16px !important;
+    padding-top: 8px !important;
+  }
+}

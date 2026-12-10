@@ -6,6 +6,8 @@ import FeedbackWordCloud from './FeedbackWordCloud';
 import SectionNavigation from './SectionNavigation';
 import './sentiment.css';
 import InterpretationGuide from './InterpretationGuide';
+import PrintableSentimentReport from './PrintableSentimentReport';
+import './print.css';
 
 function MoodFace({ type, selected, onClick }) {
 const palette = {
@@ -126,7 +128,32 @@ export default function SentimentPage() {
     change(draft); setDateOpen(false); setDateError('');
   }
   const total = data?.summary.total || 0;
-  return <div className="sentiment-page feedback-page"><header className="sentiment-header"><h1>Sentiment Analysis</h1><div className="sentiment-controls"><label className="feedback-product-label">Product<select aria-label="Feedback product" value={filters.product} onChange={event => change({ product: event.target.value })}><option value="all">All Products</option><option value="ribeye">Ribeye</option><option value="wagyu">Wagyu</option><option value="general">General / unassigned</option></select></label><div className="sentiment-date-control"><button type="button" aria-label="Choose feedback date range" aria-expanded={dateOpen} onClick={() => { setDraft({ start: filters.start, end: filters.end }); setDateError(''); setDateOpen(!dateOpen); }}>Date range</button>{dateOpen && <form className="sentiment-date-range-panel" onSubmit={applyDate}><label>Start date<input type="date" min="1900-01-01" max={data?.today} value={draft.start} onChange={event => setDraft(previous => ({ ...previous, start: event.target.value }))}/></label><label>End date<input type="date" min="1900-01-01" max={data?.today} value={draft.end} onChange={event => setDraft(previous => ({ ...previous, end: event.target.value }))}/></label>{dateError && <p role="alert">{dateError}</p>}<div className="sentiment-date-actions"><button type="button" onClick={() => { change({ start: '', end: '' }); setDateOpen(false); }}>Clear</button><button type="submit">Apply range</button></div></form>}</div><button type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}>Refresh</button>
+  return <div className="sentiment-page feedback-page">{!loading && data && (
+  <PrintableSentimentReport
+    data={data}
+    filters={filters}
+  />
+)}<header className="sentiment-header"><h1>Sentiment Analysis</h1><div className="sentiment-controls"><label className="feedback-product-label">Product<select aria-label="Feedback product" value={filters.product} onChange={event => change({ product: event.target.value })}><option value="all">All Products</option><option value="ribeye">Ribeye</option><option value="wagyu">Wagyu</option><option value="general">General / unassigned</option></select></label><div className="sentiment-date-control"><button type="button" aria-label="Choose feedback date range" aria-expanded={dateOpen} onClick={() => { setDraft({ start: filters.start, end: filters.end }); setDateError(''); setDateOpen(!dateOpen); }}>Date range</button>{dateOpen && <form className="sentiment-date-range-panel" onSubmit={applyDate}><label>Start date<input type="date" min="1900-01-01" max={data?.today} value={draft.start} onChange={event => setDraft(previous => ({ ...previous, start: event.target.value }))}/></label><label>End date<input type="date" min="1900-01-01" max={data?.today} value={draft.end} onChange={event => setDraft(previous => ({ ...previous, end: event.target.value }))}/></label>{dateError && <p role="alert">{dateError}</p>}<div className="sentiment-date-actions"><button type="button" onClick={() => { change({ start: '', end: '' }); setDateOpen(false); }}>Clear</button><button type="submit">Apply range</button></div></form>}</div><button type="button" disabled={loading} onClick={() => setRevision(value => value + 1)}>Refresh</button>
+<button
+  type="button"
+  className="report-print-button"
+  disabled={loading || !data}
+  onClick={() => window.print()}
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    aria-hidden="true"
+  >
+    <path d="M6 9V3h12v6"/>
+    <rect x="3" y="9" width="18" height="9" rx="2"/>
+    <path d="M6 14h12v7H6zM17 12h1"/>
+  </svg>
+
+  Print Report
+</button>
   </div></header>
 
 <SectionNavigation sections={SENTIMENT_SECTIONS}/>

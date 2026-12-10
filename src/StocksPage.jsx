@@ -7,6 +7,8 @@ import './report.css';
 import './stocks.css';
 import './inventory-entry.css';
 import InterpretationGuide from './InterpretationGuide';
+import ProductInformation from './ProductInformation';
+import PrintableInventoryReport from './PrintableInventoryReport';
 
 const kg = value => Number(value).toLocaleString(undefined, { maximumFractionDigits: 3 });
 const timingLabel = value => value === 'before_opening' ? 'Before opening' : 'After closing';
@@ -123,6 +125,7 @@ const STOCK_SECTIONS = [
   { id: 'stock-overview', label: 'Stock Overview' },
   { id: 'total-stock', label: 'Total Available Stock' },
   { id: 'closing-stock', label: 'Closing Stock Balance' },
+  { id: 'product-information', label: 'Product Information' },
   { id: 'record-inventory', label: 'Record Inventory', ownerOnly: true },
   { id: 'stock-records', label: 'Stock Records' },
 ];
@@ -149,7 +152,14 @@ export default function StocksPage() {
   const selectedProducts = STOCK_PRODUCTS.filter(item => product === 'all' || item.id === product);
   const included = row => product === 'all' || row.product === product;
   const cards = selectedProducts.map(item => ({ ...item, ...(data?.balances.find(row => row.id === item.id) || { kg: null, knownBalanceKg: null, complete: false, reason: 'Stock not recorded.' }) }));
-  return <div className="weekly-report stocks-page"><ReportToolbar title="Stocks" products={STOCK_PRODUCTS} product={product} onProduct={setProduct} range={effectiveRange} onRange={setRange} onRefresh={() => setRevision(value => value + 1)} refreshing={refreshing}/>
+  return <div className="weekly-report stocks-page">{!refreshing && data?.schemaReady && (
+  <PrintableInventoryReport
+    cards={cards}
+    data={data}
+    product={product}
+    range={effectiveRange}
+  />
+)}<ReportToolbar title="Stocks" products={STOCK_PRODUCTS} product={product} onProduct={setProduct} range={effectiveRange} onRange={setRange} onRefresh={() => setRevision(value => value + 1)} refreshing={refreshing}/>
   {data?.schemaReady && (
   <SectionNavigation
     sections={data.canEdit ? STOCK_SECTIONS : STAFF_STOCK_SECTIONS}
@@ -186,5 +196,9 @@ export default function StocksPage() {
     rows={data.inventory.filter(included)}
     products={selectedProducts}
   />
- </div>{data.canEdit ? <EntryForm products={data.products} today={data.today} onSaved={message => { setNotice(message); setRange(null); setRevision(value => value + 1); }}/> : <p className="inventory-hint">Only the owner can record inventory. Staff can view balances and records.</p>}<History movements={data.movements.filter(included)} counts={data.counts.filter(included)}/></>}</div>;
+ </div>
+
+<ProductInformation />
+
+{data.canEdit ? <EntryForm products={data.products} today={data.today} onSaved={message => { setNotice(message); setRange(null); setRevision(value => value + 1); }}/> : <p className="inventory-hint">Only the owner can record inventory. Staff can view balances and records.</p>}<History movements={data.movements.filter(included)} counts={data.counts.filter(included)}/></>}</div>;
 }
