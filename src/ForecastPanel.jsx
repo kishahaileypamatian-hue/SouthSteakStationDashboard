@@ -147,19 +147,19 @@ function ModelComparison({ run, latestSaleDate }) {
         <dd>{run.forecastStart} – {run.forecastEnd}</dd>
       </div>
 
-      <div>
-        <dt>Forecasted demand</dt>
-        <dd>
-          {wholePacks(
-            run.recommendedDemandPacks ??
-            Math.round(run.totalQuantityKg)
-          )} packs
-        </dd>
-      </div>
+<div>
+  <dt>Forecasted demand (rounded)</dt>
+  <dd>
+    {wholePacks(
+      run.recommendedDemandPacks ??
+      Math.round(run.totalQuantityKg)
+    )} kg
+  </dd>
+</div>
 
       <div>
         <dt>Unrounded expected demand</dt>
-        <dd>{quantity(run.totalQuantityKg)} packs</dd>
+        <dd>{quantity(run.totalQuantityKg)} kg</dd>
       </div>
 
       <div>
@@ -208,11 +208,13 @@ function ModelComparison({ run, latestSaleDate }) {
       </p>
     )}
 
-    <p className="forecast-note">
-      Decimal values represent statistical expected
-      demand. The total forecast is rounded to whole
-      packs for inventory planning.
-    </p>
+<p className="forecast-note">
+  Forecasted quantities are expressed in kilograms.
+  Decimal values represent statistical expected
+  demand. The rounded forecast is displayed for
+  reference, while replenishment calculations use
+  the saved forecast quantities.
+</p>
   </div>
 )}
 
@@ -290,12 +292,12 @@ function ModelComparison({ run, latestSaleDate }) {
 
                 <tr>
                   <td>Daily MAE</td>
-                  <td>{metric(run.metrics.mae)} packs</td>
+                  <td>{metric(run.metrics.mae)} kg</td>
                 </tr>
 
                 <tr>
                   <td>Daily RMSE</td>
-                  <td>{metric(run.metrics.rmse)} packs</td>
+                  <td>{metric(run.metrics.rmse)} kg</td>
                 </tr>
 
                 <tr>

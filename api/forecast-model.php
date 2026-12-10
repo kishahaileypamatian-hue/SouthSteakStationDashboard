@@ -2216,7 +2216,7 @@ function buildSteakForecast(array $series): array
                 'computed only on positive actual quantities; zero days remain in MAE/RMSE',
             'wape_policy' =>
                 'sum of absolute errors divided by sum of actual quantities; useful when daily actuals include zeros',
-            'quantity_unit' => 'packs (1 kg per pack)'
+            'quantity_unit' => 'kg'
         ]
     ];
 }

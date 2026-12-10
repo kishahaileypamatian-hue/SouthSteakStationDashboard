@@ -254,7 +254,7 @@ export default function DashboardPage() {
               <span>Quantity sold</span>
 
               <strong>
-                {amount(data.summary.quantityKg)} packs
+                {amount(data.summary.quantityKg)} kg
               </strong>
             </section>
 
