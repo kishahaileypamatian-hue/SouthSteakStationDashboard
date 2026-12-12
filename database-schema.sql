@@ -348,7 +348,12 @@ CREATE TABLE `products` (
   `name` varchar(150) NOT NULL,
   `quantity_unit` varchar(30) DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `shelf_life_days` int UNSIGNED DEFAULT NULL,
+  `storage_temperature` varchar(80) DEFAULT NULL,
+  `storage_condition` varchar(100) DEFAULT NULL,
+  `storage_instructions` varchar(500) DEFAULT NULL,
+  `shelf_life_source` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
